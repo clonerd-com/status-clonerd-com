@@ -1,0 +1,1422 @@
+openapi: 3.1.0
+info:
+  title: Clonerd Status API
+  description: Canonical machine contract for Clonerd control, identity, process, host, payment, proxy, release, operator
+    and status surfaces.
+  version: 0.7.0
+paths:
+  /status.json:
+    get:
+      tags:
+      - status
+      summary: Status Json
+      operationId: get_status_json
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonObject'
+      x-clonerd-surface: status
+      x-clonerd-process: proc://clonerd.dev/status/read/v1
+  /status:
+    get:
+      tags:
+      - status
+      summary: Status Page
+      operationId: get_status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonObject'
+      x-clonerd-surface: status
+      x-clonerd-process: proc://clonerd.dev/status/read/v1
+  /healthz:
+    get:
+      tags:
+      - status
+      summary: Health
+      operationId: get_healthz
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonObject'
+      x-clonerd-surface: status
+components:
+  schemas:
+    ActivateLocal:
+      properties:
+        label:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Label
+        platform:
+          type: string
+          enum:
+          - windows
+          - macos
+          - linux
+          - web
+          title: Platform
+          default: linux
+        unlock_password:
+          type: string
+          maxLength: 256
+          minLength: 12
+          title: Unlock Password
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      - unlock_password
+      title: ActivateLocal
+    ApiCatalog:
+      properties:
+        version:
+          type: string
+          title: Version
+        entries:
+          items:
+            $ref: '#/components/schemas/ApiCatalogEntry'
+          type: array
+          title: Entries
+      type: object
+      required:
+      - version
+      - entries
+      title: ApiCatalog
+    ApiCatalogEntry:
+      properties:
+        surface:
+          type: string
+          title: Surface
+        domain:
+          type: string
+          title: Domain
+        protocol:
+          type: string
+          title: Protocol
+        contract:
+          type: string
+          title: Contract
+        description:
+          type: string
+          title: Description
+      type: object
+      required:
+      - surface
+      - domain
+      - protocol
+      - contract
+      - description
+      title: ApiCatalogEntry
+    ApproveDevice:
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z0-9]{4}-[A-Z0-9]{4}$
+          title: Code
+        confirm:
+          type: boolean
+          const: true
+          title: Confirm
+        deny:
+          type: boolean
+          title: Deny
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - confirm
+      title: ApproveDevice
+    ChatCompletion:
+      properties:
+        model:
+          type: string
+          pattern: ^c_[a-f0-9-]{36}$
+          title: Model
+        messages:
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+          type: array
+          maxItems: 40
+          minItems: 1
+          title: Messages
+        max_tokens:
+          type: integer
+          maximum: 8192.0
+          minimum: 16.0
+          title: Max Tokens
+          default: 512
+        temperature:
+          type: number
+          maximum: 2.0
+          minimum: 0.0
+          title: Temperature
+          default: 0.7
+        stream:
+          type: boolean
+          title: Stream
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - model
+      - messages
+      title: ChatCompletion
+    ChatMessage:
+      properties:
+        role:
+          type: string
+          enum:
+          - system
+          - user
+          - assistant
+          title: Role
+        content:
+          type: string
+          maxLength: 32000
+          title: Content
+      additionalProperties: false
+      type: object
+      required:
+      - role
+      - content
+      title: ChatMessage
+    CheckoutRequest:
+      properties:
+        plan:
+          type: string
+          enum:
+          - basic
+          - pro
+          - max
+          - team
+          - partner
+          title: Plan
+        provider:
+          type: string
+          enum:
+          - tpay
+          - payu
+          - przelewy24
+          - paypal
+          - manual
+          title: Provider
+          default: manual
+        success_url:
+          type: string
+          maxLength: 500
+          title: Success Url
+          default: https://user.clonerd.com/?view=billing
+        cancel_url:
+          type: string
+          maxLength: 500
+          title: Cancel Url
+          default: https://user.clonerd.com/?view=billing
+        currency:
+          type: string
+          maxLength: 5
+          title: Currency
+          default: PLN
+        customer_name:
+          type: string
+          maxLength: 120
+          title: Customer Name
+          default: ''
+        customer_tax_id:
+          type: string
+          maxLength: 64
+          title: Customer Tax Id
+          default: ''
+        customer_country:
+          type: string
+          maxLength: 3
+          title: Customer Country
+          default: PL
+      additionalProperties: false
+      type: object
+      required:
+      - plan
+      title: CheckoutRequest
+    CheckoutResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        state:
+          type: string
+          enum:
+          - requires-provider
+          - pending
+          - paid
+          title: State
+        provider:
+          type: string
+          title: Provider
+        plan:
+          type: string
+          title: Plan
+        checkout_url:
+          type: string
+          title: Checkout Url
+          default: ''
+        amount:
+          type: number
+          title: Amount
+          default: 0.0
+        currency:
+          type: string
+          title: Currency
+          default: PLN
+        invoice_number:
+          type: string
+          title: Invoice Number
+          default: ''
+        ksef_number:
+          type: string
+          title: Ksef Number
+          default: ''
+      type: object
+      required:
+      - id
+      - state
+      - provider
+      - plan
+      title: CheckoutResponse
+    Confirm:
+      properties:
+        confirm:
+          type: boolean
+          const: true
+          title: Confirm
+      additionalProperties: false
+      type: object
+      required:
+      - confirm
+      title: Confirm
+    ConnectorInput:
+      properties:
+        team_id:
+          type: string
+          pattern: ^[a-f0-9-]{36}$
+          title: Team Id
+        label:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Label
+        provider:
+          type: string
+          enum:
+          - openai
+          - anthropic
+          - gemini
+          - ollama
+          - cloudflare
+          - hetzner
+          title: Provider
+        secret:
+          type: string
+          maxLength: 8192
+          title: Secret
+          default: ''
+        allowed_zone_ids:
+          items:
+            type: string
+          type: array
+          maxItems: 30
+          title: Allowed Zone Ids
+      additionalProperties: false
+      type: object
+      required:
+      - team_id
+      - label
+      - provider
+      title: ConnectorInput
+    ConnectorPatch:
+      properties:
+        enabled:
+          type: boolean
+          title: Enabled
+      additionalProperties: false
+      type: object
+      required:
+      - enabled
+      title: ConnectorPatch
+    Credentials:
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 3
+          title: Email
+        password:
+          type: string
+          maxLength: 256
+          minLength: 12
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: Credentials
+    DSLInput:
+      properties:
+        text:
+          type: string
+          maxLength: 262144
+          title: Text
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      title: DSLInput
+    DevicePoll:
+      properties:
+        device_code:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Device Code
+        code_verifier:
+          type: string
+          maxLength: 128
+          minLength: 43
+          title: Code Verifier
+        proof:
+          type: string
+          maxLength: 3000
+          title: Proof
+      additionalProperties: false
+      type: object
+      required:
+      - device_code
+      - code_verifier
+      - proof
+      title: DevicePoll
+    DeviceStart:
+      properties:
+        label:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Label
+        platform:
+          type: string
+          enum:
+          - windows
+          - macos
+          - linux
+          - web
+          title: Platform
+          default: linux
+        public_key:
+          type: string
+          maxLength: 44
+          minLength: 43
+          title: Public Key
+        code_challenge:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+          title: Code Challenge
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      - public_key
+      - code_challenge
+      title: DeviceStart
+    Editor:
+      properties:
+        kind:
+          type: string
+          enum:
+          - account
+          - host
+          - workspace
+          title: Kind
+        id:
+          type: string
+          maxLength: 80
+          title: Id
+          default: ''
+        version:
+          type: integer
+          minimum: 0.0
+          title: Version
+          default: 0
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+      additionalProperties: false
+      type: object
+      required:
+      - kind
+      - data
+      title: Editor
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HostList:
+      properties:
+        hosts:
+          items:
+            $ref: '#/components/schemas/HostResource'
+          type: array
+          title: Hosts
+      type: object
+      required:
+      - hosts
+      title: HostList
+    HostProvisionRequest:
+      properties:
+        name:
+          type: string
+          maxLength: 64
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$
+          title: Name
+        provider:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Provider
+          default: manual
+        region:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Region
+          default: eu
+        profile:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Profile
+          default: developer
+        address:
+          type: string
+          maxLength: 253
+          title: Address
+          default: ''
+        arch:
+          type: string
+          enum:
+          - amd64
+          - arm64
+          title: Arch
+          default: amd64
+        session:
+          type: string
+          enum:
+          - none
+          - vnc
+          - novnc
+          title: Session
+          default: none
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      title: HostProvisionRequest
+    HostResource:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          type: string
+          title: Name
+        provider:
+          type: string
+          title: Provider
+        region:
+          type: string
+          title: Region
+        profile:
+          type: string
+          title: Profile
+        address:
+          type: string
+          title: Address
+        arch:
+          type: string
+          title: Arch
+        state:
+          type: string
+          enum:
+          - planned
+          - ready
+          - degraded
+          - offline
+          title: State
+        session_kind:
+          type: string
+          title: Session Kind
+        created_at:
+          type: number
+          title: Created At
+      type: object
+      required:
+      - id
+      - name
+      - provider
+      - region
+      - profile
+      - address
+      - arch
+      - state
+      - session_kind
+      - created_at
+      title: HostResource
+    HostSession:
+      properties:
+        host_id:
+          type: string
+          title: Host Id
+        kind:
+          type: string
+          title: Kind
+        state:
+          type: string
+          enum:
+          - external-provider-required
+          - available
+          title: State
+        expires_at:
+          type: number
+          title: Expires At
+        url:
+          type: string
+          title: Url
+          default: ''
+      type: object
+      required:
+      - host_id
+      - kind
+      - state
+      - expires_at
+      title: HostSession
+    HostSessionRequest:
+      properties:
+        kind:
+          type: string
+          enum:
+          - vnc
+          - novnc
+          title: Kind
+          default: novnc
+        ttl_seconds:
+          type: integer
+          maximum: 3600.0
+          minimum: 60.0
+          title: Ttl Seconds
+          default: 900
+      additionalProperties: false
+      type: object
+      title: HostSessionRequest
+    IntentInput:
+      properties:
+        text:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Text
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      title: IntentInput
+    MemberAdd:
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 3
+          title: Email
+        role:
+          type: string
+          enum:
+          - admin
+          - member
+          title: Role
+          default: member
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      title: MemberAdd
+    Message:
+      properties:
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+          title: Role
+        text:
+          type: string
+          maxLength: 2000
+          title: Text
+        view:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: View
+      additionalProperties: false
+      type: object
+      required:
+      - role
+      - text
+      title: Message
+    Mutation:
+      properties:
+        id:
+          type: string
+          title: Id
+        kind:
+          type: string
+          enum:
+          - account
+          - host
+          - workspace
+          - preference
+          - ui_snapshot
+          title: Kind
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+        expected_version:
+          type: integer
+          minimum: 0.0
+          title: Expected Version
+          default: 0
+        deleted:
+          type: boolean
+          title: Deleted
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - kind
+      - data
+      title: Mutation
+    NLAPIRequest:
+      properties:
+        query:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Query
+          description: Natural language command in Polish or English
+        context:
+          additionalProperties: true
+          type: object
+          title: Context
+          description: Optional user context or parameters
+        dry_run:
+          type: boolean
+          title: Dry Run
+          description: Simulate without applying state changes
+          default: false
+      type: object
+      required:
+      - query
+      title: NLAPIRequest
+    NLAPIResponse:
+      properties:
+        schema:
+          type: string
+          const: wellmanifest.nl-api-llm/v1
+          title: Schema
+          default: wellmanifest.nl-api-llm/v1
+        success:
+          type: boolean
+          title: Success
+        query:
+          type: string
+          title: Query
+        intent:
+          type: string
+          title: Intent
+        target_api:
+          type: string
+          title: Target Api
+          default: clonerd-app
+        endpoint:
+          type: string
+          title: Endpoint
+        status:
+          type: string
+          enum:
+          - executed
+          - planned
+          - rejected
+          - failed
+          title: Status
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+        llm_explanation:
+          type: string
+          title: Llm Explanation
+          default: ''
+        source:
+          type: string
+          enum:
+          - rule_fastpath
+          - llm_broker
+          - fallback
+          title: Source
+          default: rule_fastpath
+        errors:
+          items:
+            type: string
+          type: array
+          title: Errors
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+      type: object
+      required:
+      - success
+      - query
+      - intent
+      - endpoint
+      - status
+      title: NLAPIResponse
+    OperatorSummary:
+      properties:
+        users:
+          type: integer
+          title: Users
+        devices:
+          type: integer
+          title: Devices
+        teams:
+          type: integer
+          title: Teams
+        connectors:
+          type: integer
+          title: Connectors
+        audit_events:
+          type: integer
+          title: Audit Events
+        role:
+          type: string
+          title: Role
+      type: object
+      required:
+      - users
+      - devices
+      - teams
+      - connectors
+      - audit_events
+      - role
+      title: OperatorSummary
+    PairApprove:
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z0-9]{4}-[A-Z0-9]{4}$
+          title: Code
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      title: PairApprove
+    PairStart:
+      properties:
+        label:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Label
+      additionalProperties: false
+      type: object
+      required:
+      - label
+      title: PairStart
+    PasswordChange:
+      properties:
+        current_password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Current Password
+        new_password:
+          type: string
+          maxLength: 256
+          minLength: 12
+          title: New Password
+      additionalProperties: false
+      type: object
+      required:
+      - current_password
+      - new_password
+      title: PasswordChange
+    PlanInput:
+      properties:
+        action:
+          type: string
+          enum:
+          - record.save
+          - record.delete
+          - account.start
+          - account.stop
+          title: Action
+        payload:
+          additionalProperties: true
+          type: object
+          title: Payload
+      additionalProperties: false
+      type: object
+      required:
+      - action
+      - payload
+      title: PlanInput
+    PollInput:
+      properties:
+        device_code:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Device Code
+      additionalProperties: false
+      type: object
+      required:
+      - device_code
+      title: PollInput
+    ProcessReceipt:
+      properties:
+        process_id:
+          type: string
+          title: Process Id
+        uri:
+          type: string
+          title: Uri
+        state:
+          type: string
+          enum:
+          - planned
+          - completed
+          - rejected
+          - failed
+          title: State
+        actor:
+          type: string
+          title: Actor
+        created_at:
+          type: number
+          title: Created At
+        input_hash:
+          type: string
+          title: Input Hash
+        result:
+          additionalProperties: true
+          type: object
+          title: Result
+        effects:
+          items:
+            type: string
+          type: array
+          title: Effects
+      type: object
+      required:
+      - process_id
+      - uri
+      - state
+      - actor
+      - created_at
+      - input_hash
+      title: ProcessReceipt
+    ProcessRunRequest:
+      properties:
+        uri:
+          type: string
+          pattern: ^proc://[a-z0-9.-]+/[A-Za-z0-9_./-]+/v[0-9]+$
+          title: Uri
+        input:
+          additionalProperties: true
+          type: object
+          title: Input
+        idempotency_key:
+          type: string
+          maxLength: 128
+          title: Idempotency Key
+          default: ''
+        dry_run:
+          type: boolean
+          title: Dry Run
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - uri
+      title: ProcessRunRequest
+    ProcessRunResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        uri:
+          type: string
+          title: Uri
+        state:
+          type: string
+          enum:
+          - planned
+          - completed
+          - rejected
+          - failed
+          title: State
+        result:
+          additionalProperties: true
+          type: object
+          title: Result
+        receipt:
+          $ref: '#/components/schemas/ProcessReceipt'
+      type: object
+      required:
+      - id
+      - uri
+      - state
+      - result
+      - receipt
+      title: ProcessRunResponse
+    Refresh:
+      properties:
+        refresh_token:
+          type: string
+          maxLength: 128
+          minLength: 32
+          title: Refresh Token
+        proof:
+          type: string
+          maxLength: 3000
+          title: Proof
+      additionalProperties: false
+      type: object
+      required:
+      - refresh_token
+      - proof
+      title: Refresh
+    Registration:
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 3
+          title: Email
+        password:
+          type: string
+          maxLength: 256
+          minLength: 12
+          title: Password
+        name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Name
+        invite:
+          type: string
+          maxLength: 160
+          title: Invite
+          default: ''
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      - name
+      title: Registration
+    ReleaseCatalog:
+      properties:
+        releases:
+          items:
+            $ref: '#/components/schemas/ReleaseItem'
+          type: array
+          title: Releases
+      type: object
+      required:
+      - releases
+      title: ReleaseCatalog
+    ReleaseItem:
+      properties:
+        version:
+          type: string
+          title: Version
+        channel:
+          type: string
+          title: Channel
+        published_at:
+          type: string
+          title: Published At
+        url:
+          type: string
+          title: Url
+        sha256_url:
+          type: string
+          title: Sha256 Url
+      type: object
+      required:
+      - version
+      - channel
+      - published_at
+      - url
+      - sha256_url
+      title: ReleaseItem
+    Resolve:
+      properties:
+        choice:
+          type: string
+          enum:
+          - local
+          - remote
+          title: Choice
+      additionalProperties: false
+      type: object
+      required:
+      - choice
+      title: Resolve
+    RuntimePlan:
+      properties:
+        operation:
+          type: string
+          enum:
+          - audit
+          - build
+          - replicate
+          - state.save
+          - state.restore
+          title: Operation
+        target:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$
+          title: Target
+        account:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$
+          title: Account
+        port:
+          type: integer
+          maximum: 65535.0
+          minimum: 1024.0
+          title: Port
+          default: 6084
+        include_profiles:
+          type: boolean
+          title: Include Profiles
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - operation
+      - target
+      - account
+      title: RuntimePlan
+    SecretRotate:
+      properties:
+        secret:
+          type: string
+          maxLength: 8192
+          minLength: 8
+          title: Secret
+      additionalProperties: false
+      type: object
+      required:
+      - secret
+      title: SecretRotate
+    ServiceCall:
+      properties:
+        operation:
+          type: string
+          enum:
+          - dns.records.list
+          - hosting.servers.list
+          - llm.chat
+          title: Operation
+        zone_id:
+          type: string
+          maxLength: 32
+          title: Zone Id
+          default: ''
+        prompt:
+          type: string
+          maxLength: 16000
+          title: Prompt
+          default: ''
+        max_tokens:
+          type: integer
+          maximum: 8192.0
+          minimum: 16.0
+          title: Max Tokens
+          default: 512
+      additionalProperties: false
+      type: object
+      required:
+      - operation
+      title: ServiceCall
+    SnapshotInput:
+      properties:
+        route:
+          additionalProperties: true
+          type: object
+          title: Route
+        editor:
+          anyOf:
+          - $ref: '#/components/schemas/Editor'
+          - type: 'null'
+        messages:
+          items:
+            $ref: '#/components/schemas/Message'
+          type: array
+          maxItems: 20
+          title: Messages
+      additionalProperties: false
+      type: object
+      required:
+      - route
+      title: SnapshotInput
+    SyncChange:
+      properties:
+        event_id:
+          type: string
+          maxLength: 64
+          minLength: 16
+          title: Event Id
+        base_revision:
+          type: integer
+          minimum: 0.0
+          title: Base Revision
+        record:
+          $ref: '#/components/schemas/Mutation'
+      additionalProperties: false
+      type: object
+      required:
+      - event_id
+      - base_revision
+      - record
+      title: SyncChange
+    SyncPush:
+      properties:
+        changes:
+          items:
+            $ref: '#/components/schemas/SyncChange'
+          type: array
+          maxItems: 100
+          title: Changes
+      additionalProperties: false
+      type: object
+      required:
+      - changes
+      title: SyncPush
+    TeamCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Name
+        budget_usd:
+          type: number
+          maximum: 10000.0
+          minimum: 1.0
+          title: Budget Usd
+          default: 20
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      title: TeamCreate
+    UIEvent:
+      properties:
+        schema:
+          type: string
+          const: clonerd.ui.event/v1
+          title: Schema
+        event_id:
+          type: string
+          pattern: ^[a-f0-9-]{36}$
+          title: Event Id
+        trace:
+          type: string
+          pattern: ^[a-f0-9]{32}$
+          title: Trace
+        command:
+          type: string
+          pattern: ^[a-z][a-z0-9._-]{0,63}$
+          title: Command
+        before:
+          additionalProperties: true
+          type: object
+          title: Before
+        after:
+          additionalProperties: true
+          type: object
+          title: After
+        outcome:
+          type: string
+          enum:
+          - observed
+          - failed
+          title: Outcome
+        code:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Code
+        occurred_at:
+          type: string
+          maxLength: 40
+          title: Occurred At
+        app_version:
+          type: string
+          pattern: ^\d+\.\d+\.\d+$
+          title: App Version
+        request_id:
+          anyOf:
+          - type: string
+            pattern: ^[a-f0-9-]{36}$
+          - type: 'null'
+          title: Request Id
+      additionalProperties: false
+      type: object
+      required:
+      - schema
+      - event_id
+      - trace
+      - command
+      - before
+      - after
+      - outcome
+      - occurred_at
+      - app_version
+      title: UIEvent
+    Unlock:
+      properties:
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - password
+      title: Unlock
+    UsageEventRequest:
+      properties:
+        meter:
+          type: string
+          enum:
+          - operation
+          - llm_token
+          - host_minute
+          title: Meter
+        quantity:
+          type: number
+          maximum: 1000000.0
+          exclusiveMinimum: 0.0
+          title: Quantity
+        reference:
+          type: string
+          maxLength: 128
+          title: Reference
+          default: ''
+      additionalProperties: false
+      type: object
+      required:
+      - meter
+      - quantity
+      title: UsageEventRequest
+    UsageEventResponse:
+      properties:
+        accepted:
+          type: boolean
+          title: Accepted
+        event_id:
+          type: string
+          title: Event Id
+        meter:
+          type: string
+          title: Meter
+        quantity:
+          type: number
+          title: Quantity
+      type: object
+      required:
+      - accepted
+      - event_id
+      - meter
+      - quantity
+      title: UsageEventResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    JsonObject:
+      type: object
+      additionalProperties: true
+      description: Arbitrary JSON object for legacy endpoints pending narrower domain schemas.
+  securitySchemes:
+    bearerDevice:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived Clonerd device access token.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: clonerd_session
+      description: Browser session; production cookie is __Host-clonerd_session.
+servers:
+- url: https://status.clonerd.com
+x-clonerd-contract-version: v1
+x-clonerd-protocols:
+- openapi
+- asyncapi
+- mcp
+- grpc
+- cli
+x-clonerd-surface: status
