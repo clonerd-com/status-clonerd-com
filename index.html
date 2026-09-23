@@ -15,6 +15,7 @@
       --muted: #a1b7b8;
       --accent: #21efad;
       --warn: #fbbf24;
+      --err: #f87171;
       --font-mono: ui-monospace, 'JetBrains Mono', monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,10 +39,40 @@
       text-transform: uppercase;
       margin-bottom: 8px;
     }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
     h1 {
       font-size: 32px;
       letter-spacing: -0.02em;
-      margin-bottom: 12px;
+      margin: 0;
+    }
+    .refresh-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .15s ease;
+    }
+    .refresh-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     p.lead {
       color: var(--muted);
@@ -57,6 +88,7 @@
       border-radius: 12px;
       padding: 16px 20px;
       margin-bottom: 32px;
+      transition: all .2s ease;
     }
     .status-dot {
       width: 12px;
@@ -64,6 +96,8 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+      transition: background-color .2s ease, box-shadow .2s ease;
     }
     .status-summary strong {
       color: var(--accent);
@@ -80,35 +114,65 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
     }
     .card h3 {
       font-size: 16px;
       color: var(--text);
     }
-    .badge-ok {
+    .badge {
       font-size: 11px;
       padding: 3px 8px;
       border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ok {
       background: rgba(33, 239, 173, 0.15);
       color: var(--accent);
       border: 1px solid rgba(33, 239, 173, 0.3);
-      font-weight: 600;
+    }
+    .badge-warn {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .badge-err {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--err);
+      border: 1px solid rgba(248, 113, 113, 0.3);
     }
     .card p {
       font-size: 13px;
       color: var(--muted);
       margin-bottom: 12px;
+      flex-grow: 1;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
     }
     .card code {
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--accent);
+    }
+    .latency {
+      font-family: var(--font-mono);
+      color: var(--muted);
+      font-size: 11px;
     }
     .endpoints-card {
       background: var(--surface);
@@ -151,50 +215,80 @@
   </clonerd-nav>
 
   <main>
-    <div class="eyebrow">CLO · NERD / STATUS.CLONERD.COM</div>
-    <h1>Status Operacyjny Systemu</h1>
+    <div class="header-row">
+      <div>
+        <div class="eyebrow">CLO · NERD / STATUS.CLONERD.COM</div>
+        <h1>Status Operacyjny Systemu</h1>
+      </div>
+      <button type="button" class="refresh-btn" id="btn-refresh">
+        <span>↻ Odśwież sondę</span>
+      </button>
+    </div>
     <p class="lead">Bieżący stan dostępności usług, sieci lokalnej i sond kontrolnych platformy Clonerd.</p>
 
-    <div class="status-summary">
-      <span class="status-dot"></span>
+    <div class="status-summary" id="overall-status">
+      <span class="status-dot" id="overall-dot"></span>
       <div>
-        <strong>Wszystkie usługi operacyjne działają poprawnie</strong>
-        <div style="font-size:12px;color:var(--muted);">Ostatnia weryfikacja sondy: w czasie rzeczywistym</div>
+        <strong id="overall-title">Wszystkie usługi operacyjne działają poprawnie</strong>
+        <div style="font-size:12px;color:var(--muted);" id="overall-time">Ostatnia weryfikacja sondy: w czasie rzeczywistym</div>
       </div>
     </div>
 
     <div class="status-grid">
-      <div class="card">
+      <div class="card" data-service="app">
         <div class="card-header">
           <h3>Panel Webowy (PWA)</h3>
-          <span class="badge-ok">Dostępny</span>
+          <span class="badge badge-ok" data-badge>Dostępny</span>
         </div>
         <p>Aplikacja webowa, orkiestrator procesów i interfejs reaktywny.</p>
-        <code>https://app.clonerd.com</code>
+        <div class="card-footer">
+          <code>https://app.clonerd.com</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
       </div>
-      <div class="card">
+      <div class="card" data-service="api">
         <div class="card-header">
           <h3>Control Plane API</h3>
-          <span class="badge-ok">Dostępny</span>
+          <span class="badge badge-ok" data-badge>Dostępny</span>
         </div>
         <p>Punkt końcowy REST/WebSocket dla synchronizacji urządzeń i telemetryki.</p>
-        <code>/api/v1/healthz</code>
+        <div class="card-footer">
+          <code>/api/v1/healthz</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
       </div>
-      <div class="card">
+      <div class="card" data-service="user">
         <div class="card-header">
           <h3>Autentykacja &amp; Tożsamości</h3>
-          <span class="badge-ok">Dostępny</span>
+          <span class="badge badge-ok" data-badge>Dostępny</span>
         </div>
         <p>Dystrybucja tokenów RFC 8628, federacja sesji i Digital Twins.</p>
-        <code>https://user.clonerd.com</code>
+        <div class="card-footer">
+          <code>https://user.clonerd.com</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
       </div>
-      <div class="card">
+      <div class="card" data-service="docs">
         <div class="card-header">
           <h3>Baza Wiedzy &amp; Dokumentacja</h3>
-          <span class="badge-ok">Dostępny</span>
+          <span class="badge badge-ok" data-badge>Dostępny</span>
         </div>
         <p>Katalog widoków, specyfikacje i przewodniki wdrożeniowe.</p>
-        <code>https://docs.clonerd.com</code>
+        <div class="card-footer">
+          <code>https://docs.clonerd.com</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
+      </div>
+      <div class="card" data-service="mesh">
+        <div class="card-header">
+          <h3>Lokalny Device Mesh</h3>
+          <span class="badge badge-ok" data-badge>Dostępny</span>
+        </div>
+        <p>Bezpośrednie tunele maszyna-maszyna, noVNC oraz profile narzędzi AI.</p>
+        <div class="card-footer">
+          <code>mesh://local-mesh</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
       </div>
     </div>
 
@@ -203,8 +297,78 @@
       <p style="font-size:13px;color:var(--muted);">Automatyczne monitory i agenci mogą pobierać stan w formacie maszynowym:</p>
       <pre>GET /status        → HTML overview probe
 GET /status.json   → Structured JSON telemetry</pre>
-      <p style="font-size:13px;color:var(--muted);"><a href="/status.json">Pobierz status.json</a> · <a href="https://clonerd.com">clonerd.com</a></p>
+      <p style="font-size:13px;color:var(--muted);"><a href="status.json" target="_blank">Pobierz status.json</a> · <a href="https://clonerd.com">clonerd.com</a></p>
     </div>
   </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const endpoints = ['status.json', 'public/status.json', '/status.json'];
+      let isFetching = false;
+
+      async function fetchStatus() {
+        if (isFetching) return;
+        isFetching = true;
+        const btn = document.getElementById('btn-refresh');
+        if (btn) btn.disabled = true;
+
+        let data = null;
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep + '?_t=' + Date.now());
+            if (res.ok) {
+              data = await res.json();
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (data && data.services) {
+          applyStatus(data);
+        }
+        if (btn) btn.disabled = false;
+        isFetching = false;
+      }
+
+      function applyStatus(data) {
+        const titleEl = document.getElementById('overall-title');
+        const timeEl = document.getElementById('overall-time');
+        const dotEl = document.getElementById('overall-dot');
+
+        if (titleEl && data.overall_message) {
+          titleEl.textContent = data.overall_message;
+        }
+        if (timeEl) {
+          const d = data.checked_at ? new Date(data.checked_at) : new Date();
+          timeEl.textContent = 'Ostatnia weryfikacja sondy: ' + d.toLocaleTimeString();
+        }
+        if (dotEl) {
+          dotEl.style.background = data.status === 'operational' ? 'var(--accent)' : 'var(--warn)';
+          dotEl.style.boxShadow = '0 0 8px ' + (data.status === 'operational' ? 'var(--accent)' : 'var(--warn)');
+        }
+
+        for (const [key, svc] of Object.entries(data.services)) {
+          const card = document.querySelector('.card[data-service="' + key + '"]');
+          if (!card) continue;
+
+          const badge = card.querySelector('[data-badge]');
+          if (badge) {
+            badge.className = 'badge ' + (svc.status === 'operational' ? 'badge-ok' : 'badge-warn');
+            badge.textContent = svc.status === 'operational' ? 'Dostępny' : 'Uwaga';
+          }
+          const latency = card.querySelector('[data-latency]');
+          if (latency && svc.latency_ms != null) {
+            latency.textContent = svc.latency_ms + ' ms';
+          }
+        }
+      }
+
+      document.getElementById('btn-refresh')?.addEventListener('click', fetchStatus);
+      fetchStatus();
+      setInterval(fetchStatus, 15000);
+    })();
+  </script>
 </body>
 </html>
