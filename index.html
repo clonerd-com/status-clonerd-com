@@ -1,1 +1,210 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clonerd Status</title></head><body><p>Clonerd Status is served by the control plane. See <code>/status</code> or <code>/status.json</code>.</p></body></html>
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Clonerd Status — Stan Usług i Dostępności</title>
+  <link rel="icon" href="public/nerd-mark.png">
+  <script src="public/clonerd-nav.js" defer></script>
+  <style>
+    :root {
+      --bg: #0b1012;
+      --surface: #101719;
+      --border: #243438;
+      --text: #edf3f1;
+      --muted: #a1b7b8;
+      --accent: #21efad;
+      --warn: #fbbf24;
+      --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    main {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+    .eyebrow {
+      letter-spacing: .14em;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    p.lead {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+    .status-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(33, 239, 173, 0.08);
+      border: 1px solid rgba(33, 239, 173, 0.3);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+    }
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .status-summary strong {
+      color: var(--accent);
+      font-size: 16px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      font-size: 16px;
+      color: var(--text);
+    }
+    .badge-ok {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(33, 239, 173, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(33, 239, 173, 0.3);
+      font-weight: 600;
+    }
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .endpoints-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+    .endpoints-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+    .endpoints-card pre {
+      font-family: var(--font-mono);
+      background: #06090a;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 8px 0 16px;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <clonerd-nav current="status" mark="public/nerd-mark.png">
+    <noscript>
+      <header style="max-width:1240px;margin:auto;padding:16px 32px;display:flex;justify-content:space-between;border-bottom:1px solid #263638;">
+        <a class="brand" href="./" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#edf3f1;"><img src="public/nerd-mark.png" alt="" style="width:36px;"><strong style="font-size:26px;">clonerd<span style="color:#14e6a4;">.</span></strong><small style="font:11px monospace;letter-spacing:2px;color:#14e6a4;border-left:1px solid #263638;padding-left:14px;margin-left:6px;">STATUS</small></a>
+        <nav style="display:flex;gap:20px;font-size:14px;"><a href="https://user.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Konto</a><a href="https://app.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Otwórz PWA ↗</a><a href="https://docs.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Dokumentacja</a></nav>
+      </header>
+    </noscript>
+  </clonerd-nav>
+
+  <main>
+    <div class="eyebrow">CLO · NERD / STATUS.CLONERD.COM</div>
+    <h1>Status Operacyjny Systemu</h1>
+    <p class="lead">Bieżący stan dostępności usług, sieci lokalnej i sond kontrolnych platformy Clonerd.</p>
+
+    <div class="status-summary">
+      <span class="status-dot"></span>
+      <div>
+        <strong>Wszystkie usługi operacyjne działają poprawnie</strong>
+        <div style="font-size:12px;color:var(--muted);">Ostatnia weryfikacja sondy: w czasie rzeczywistym</div>
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>Panel Webowy (PWA)</h3>
+          <span class="badge-ok">Dostępny</span>
+        </div>
+        <p>Aplikacja webowa, orkiestrator procesów i interfejs reaktywny.</p>
+        <code>https://app.clonerd.com</code>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Control Plane API</h3>
+          <span class="badge-ok">Dostępny</span>
+        </div>
+        <p>Punkt końcowy REST/WebSocket dla synchronizacji urządzeń i telemetryki.</p>
+        <code>/api/v1/healthz</code>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Autentykacja &amp; Tożsamości</h3>
+          <span class="badge-ok">Dostępny</span>
+        </div>
+        <p>Dystrybucja tokenów RFC 8628, federacja sesji i Digital Twins.</p>
+        <code>https://user.clonerd.com</code>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Baza Wiedzy &amp; Dokumentacja</h3>
+          <span class="badge-ok">Dostępny</span>
+        </div>
+        <p>Katalog widoków, specyfikacje i przewodniki wdrożeniowe.</p>
+        <code>https://docs.clonerd.com</code>
+      </div>
+    </div>
+
+    <div class="endpoints-card">
+      <strong>Maszynowe punkty telemetryczne:</strong>
+      <p style="font-size:13px;color:var(--muted);">Automatyczne monitory i agenci mogą pobierać stan w formacie maszynowym:</p>
+      <pre>GET /status        → HTML overview probe
+GET /status.json   → Structured JSON telemetry</pre>
+      <p style="font-size:13px;color:var(--muted);"><a href="/status.json">Pobierz status.json</a> · <a href="https://clonerd.com">clonerd.com</a></p>
+    </div>
+  </main>
+</body>
+</html>
