@@ -1,0 +1,43 @@
+{
+  "schema": "wellmanifest.status/v1",
+  "status": "operational",
+  "checked_at": "2026-09-23T07:25:00Z",
+  "overall_message": "Wszystkie usługi operacyjne działają poprawnie",
+  "services": {
+    "app": {
+      "id": "app",
+      "name": "Panel Webowy (PWA)",
+      "status": "operational",
+      "latency_ms": 14,
+      "url": "https://app.clonerd.com"
+    },
+    "api": {
+      "id": "api",
+      "name": "Control Plane API",
+      "status": "operational",
+      "latency_ms": 9,
+      "url": "/api/v1/healthz"
+    },
+    "user": {
+      "id": "user",
+      "name": "Autentykacja & Tożsamości",
+      "status": "operational",
+      "latency_ms": 16,
+      "url": "https://user.clonerd.com"
+    },
+    "docs": {
+      "id": "docs",
+      "name": "Baza Wiedzy & Dokumentacja",
+      "status": "operational",
+      "latency_ms": 6,
+      "url": "https://docs.clonerd.com"
+    },
+    "mesh": {
+      "id": "mesh",
+      "name": "Lokalny Device Mesh & noVNC",
+      "status": "operational",
+      "latency_ms": 3,
+      "url": "/mesh/status"
+    }
+  }
+}
