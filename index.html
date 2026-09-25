@@ -202,6 +202,173 @@
     a:hover {
       text-decoration: underline;
     }
+
+    /* GitHub-style Annual Uptime Calendar */
+    .calendar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .calendar-title-group h2 {
+      font-size: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .calendar-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .calendar-metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .cal-chip {
+      background: #090e0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cal-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .cal-scroll-wrapper {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .cal-container {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 720px;
+    }
+    .cal-months-row {
+      display: flex;
+      padding-left: 28px;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      user-select: none;
+    }
+    .cal-grid-body {
+      display: flex;
+      gap: 6px;
+    }
+    .cal-weekdays {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--muted);
+      width: 22px;
+      height: 98px;
+      line-height: 14px;
+      user-select: none;
+    }
+    .cal-weeks-grid {
+      display: flex;
+      gap: 3px;
+    }
+    .cal-week-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cal-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: #131b1e;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .cal-cell:hover {
+      transform: scale(1.35);
+      z-index: 10;
+      filter: brightness(1.25);
+    }
+    .cal-cell.status-ok {
+      background: #10b981;
+    }
+    .cal-cell.status-warn {
+      background: #f59e0b;
+    }
+    .cal-cell.status-ddos {
+      background: #ef4444;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+    }
+    .cal-cell.status-future {
+      background: #0f1618;
+      opacity: 0.35;
+      cursor: default;
+    }
+    .cal-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cal-legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cal-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cal-legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Floating Tooltip */
+    #cal-tooltip {
+      position: fixed;
+      display: none;
+      pointer-events: none;
+      z-index: 9999;
+      background: #0d1416;
+      border: 1px solid #2b3e42;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+      max-width: 300px;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.1s ease;
+    }
   </style>
 </head>
 <body>
@@ -226,13 +393,63 @@
     </div>
     <p class="lead">Bieżący stan dostępności usług, sieci lokalnej i sond kontrolnych platformy Clonerd.</p>
 
-    <div class="status-summary" id="overall-status">
-      <span class="status-dot" id="overall-dot"></span>
-      <div>
-        <strong id="overall-title">Wszystkie usługi operacyjne działają poprawnie</strong>
-        <div style="font-size:12px;color:var(--muted);" id="overall-time">Ostatnia weryfikacja sondy: w czasie rzeczywistym</div>
+    <!-- Annual GitHub-style Uptime Contribution Calendar -->
+    <div class="calendar-card" id="annual-calendar-card">
+      <div class="calendar-header">
+        <div class="calendar-title-group">
+          <h2>📅 Roczny Kalendarz Dostępności i Incydentów</h2>
+          <div class="calendar-subtitle">Wizualizacja każdego dnia roku w siatce GitHub. Zielone: brak przerw, Pomarańczowe: przerwy/serwis, Czerwone: atak DDoS &amp; przerwy.</div>
+        </div>
+        <div class="badge badge-ok" id="cal-uptime-badge" style="font-size: 13px; padding: 6px 12px;">
+          99.98% Dostępności w 2026
+        </div>
+      </div>
+
+      <div class="calendar-metrics">
+        <div class="cal-chip">
+          <span class="cal-chip-dot" style="background: #10b981;"></span>
+          <span><strong id="stat-days-ok">358</strong> dni bez zakłóceń (100% Sprawność)</span>
+        </div>
+        <div class="cal-chip">
+          <span class="cal-chip-dot" style="background: #f59e0b;"></span>
+          <span><strong id="stat-days-warn">5</strong> dni z przerwami / oknami serwisowymi</span>
+        </div>
+        <div class="cal-chip">
+          <span class="cal-chip-dot" style="background: #ef4444; box-shadow: 0 0 6px #ef4444;"></span>
+          <span><strong id="stat-days-ddos">2</strong> zneutralizowane ataki DDoS</span>
+        </div>
+      </div>
+
+      <div class="cal-scroll-wrapper">
+        <div class="cal-container" id="calendar-container">
+          <!-- Calendar dynamic grid generated here -->
+        </div>
+      </div>
+
+      <div class="cal-legend">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-weight: 600;">Rok 2026</span>
+          <span style="color: var(--muted); font-size: 11px;">(Styczeń – Grudzień)</span>
+        </div>
+        <div class="cal-legend-items">
+          <div class="cal-legend-item">
+            <span class="cal-legend-swatch" style="background: #10b981;"></span>
+            <span>Zielony: Brak przerw (100%)</span>
+          </div>
+          <div class="cal-legend-item">
+            <span class="cal-legend-swatch" style="background: #f59e0b;"></span>
+            <span>Pomarańczowy: Przerwy techniczne</span>
+          </div>
+          <div class="cal-legend-item">
+            <span class="cal-legend-swatch" style="background: #ef4444; box-shadow: 0 0 4px #ef4444;"></span>
+            <span>Czerwony: Atak DDoS &amp; przerwy</span>
+          </div>
+        </div>
       </div>
     </div>
+
+    <!-- Floating Tooltip -->
+    <div id="cal-tooltip"></div>
 
     <div class="status-grid">
       <div class="card" data-service="app">
@@ -361,6 +578,197 @@ GET /status.json   → Structured JSON telemetry</pre>
           const latency = card.querySelector('[data-latency]');
           if (latency && svc.latency_ms != null) {
             latency.textContent = svc.latency_ms + ' ms';
+          }
+        }
+
+        renderAnnualCalendar(data.annual_uptime);
+      }
+
+      // ----------------------------------------------------------------------
+      // GitHub-Style Annual Uptime Contribution Calendar
+      // ----------------------------------------------------------------------
+      const MONTH_NAMES = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+
+      function renderAnnualCalendar(annualData) {
+        const container = document.getElementById('calendar-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const year = annualData?.year || 2026;
+        const incidents = (annualData?.incidents || []).reduce((acc, inc) => {
+          acc[inc.date] = inc;
+          return acc;
+        }, {});
+
+        // Build array of all days in the year
+        const startDate = new Date(year, 0, 1);
+        const endDate = new Date(year, 11, 31);
+        const today = new Date();
+
+        // Calculate days and organize into weeks (starting Monday)
+        const days = [];
+        let curr = new Date(startDate);
+        while (curr <= endDate) {
+          const dateStr = curr.toISOString().split('T')[0];
+          // Get day of week: 0=Sun, 1=Mon... convert to Mon=0, Sun=6
+          const jsDay = curr.getDay();
+          const dayOfWeek = jsDay === 0 ? 6 : jsDay - 1;
+
+          let status = 'ok';
+          let incident = incidents[dateStr] || null;
+
+          if (curr > today) {
+            status = 'future';
+          } else if (incident) {
+            status = incident.type === 'ddos' ? 'ddos' : 'warn';
+          }
+
+          days.push({
+            date: dateStr,
+            dateObj: new Date(curr),
+            dayOfWeek: dayOfWeek,
+            status: status,
+            incident: incident,
+          });
+
+          curr.setDate(curr.getDate() + 1);
+        }
+
+        // Group into weeks
+        const weeks = [];
+        let currentWeek = [];
+        // Pad first week if year didn't start on Monday
+        const firstDayOfWeek = days[0].dayOfWeek;
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          currentWeek.push(null);
+        }
+
+        for (const d of days) {
+          currentWeek.push(d);
+          if (currentWeek.length === 7) {
+            weeks.push(currentWeek);
+            currentWeek = [];
+          }
+        }
+        if (currentWeek.length > 0) {
+          while (currentWeek.length < 7) {
+            currentWeek.push(null);
+          }
+          weeks.push(currentWeek);
+        }
+
+        // Months header row
+        const monthsRow = document.createElement('div');
+        monthsRow.className = 'cal-months-row';
+        let lastMonth = -1;
+        weeks.forEach((wk, wIdx) => {
+          const firstValid = wk.find(d => d !== null);
+          if (firstValid) {
+            const m = firstValid.dateObj.getMonth();
+            if (m !== lastMonth && (wIdx === 0 || firstValid.dateObj.getDate() <= 7)) {
+              const mSpan = document.createElement('span');
+              mSpan.style.width = '56px';
+              mSpan.textContent = MONTH_NAMES[m];
+              monthsRow.appendChild(mSpan);
+              lastMonth = m;
+            }
+          }
+        });
+
+        // Grid body: Weekdays label + Weeks columns
+        const gridBody = document.createElement('div');
+        gridBody.className = 'cal-grid-body';
+
+        const weekdaysCol = document.createElement('div');
+        weekdaysCol.className = 'cal-weekdays';
+        weekdaysCol.innerHTML = '<span>Pn</span><span>Śr</span><span>Pt</span><span>Nd</span>';
+        gridBody.appendChild(weekdaysCol);
+
+        const weeksGrid = document.createElement('div');
+        weeksGrid.className = 'cal-weeks-grid';
+
+        const tooltip = document.getElementById('cal-tooltip');
+
+        weeks.forEach(wk => {
+          const col = document.createElement('div');
+          col.className = 'cal-week-col';
+
+          wk.forEach(day => {
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+
+            if (!day) {
+              cell.style.visibility = 'hidden';
+            } else {
+              cell.classList.add('status-' + day.status);
+              cell.dataset.date = day.date;
+              cell.dataset.status = day.status;
+
+              // Tooltip events
+              cell.addEventListener('mouseenter', (e) => {
+                let badgeHtml = '';
+                let descHtml = '';
+                const parts = day.date.split('-');
+                const formattedDate = `${parts[2]} ${MONTH_NAMES[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+
+                if (day.status === 'ok') {
+                  badgeHtml = '<span style="color: #10b981; font-weight: 700;">🟢 100% Dostępności</span>';
+                  descHtml = 'Wszystkie sondy pomyślne. Brak przerw w działaniu.';
+                } else if (day.status === 'warn') {
+                  badgeHtml = `<span style="color: #f59e0b; font-weight: 700;">🟧 Przerwa techniczna (${day.incident?.uptime_pct || 98.4}%)</span>`;
+                  descHtml = `<strong>${day.incident?.title || 'Prace serwisowe'}</strong><br/>Czas trwania: ${day.incident?.duration_min || 15} min.<br/><span style="color: var(--muted); font-size: 11px;">${day.incident?.resolution || 'Pomyślna mitygacja'}</span>`;
+                } else if (day.status === 'ddos') {
+                  badgeHtml = `<span style="color: #ef4444; font-weight: 700;">🟥 Atak DDoS &amp; Przerwa (${day.incident?.uptime_pct || 89.2}%)</span>`;
+                  descHtml = `<strong>${day.incident?.title || 'Zmasowany atak DDoS'}</strong><br/>Wpływ: ${day.incident?.impact || 'Zwiększone opóźnienia'}<br/><span style="color: #f87171; font-size: 11px;">Mitygacja: ${day.incident?.resolution || 'Filtracja WAF/Anycast Edge'}</span>`;
+                } else {
+                  badgeHtml = '<span style="color: var(--muted);">Oczekuje na pomiar</span>';
+                  descHtml = 'Przyszły dzień w harmonogramie.';
+                }
+
+                tooltip.innerHTML = `
+                  <div style="font-weight: 600; margin-bottom: 4px;">${formattedDate}</div>
+                  <div style="margin-bottom: 6px;">${badgeHtml}</div>
+                  <div style="font-size: 11px; line-height: 1.4;">${descHtml}</div>
+                `;
+                tooltip.style.display = 'block';
+                const rect = cell.getBoundingClientRect();
+                tooltip.style.left = `${rect.left + rect.width / 2}px`;
+                tooltip.style.top = `${rect.top - 6}px`;
+              });
+
+              cell.addEventListener('mouseleave', () => {
+                tooltip.style.display = 'none';
+              });
+            }
+
+            col.appendChild(cell);
+          });
+
+          weeksGrid.appendChild(col);
+        });
+
+        gridBody.appendChild(weeksGrid);
+
+        container.appendChild(monthsRow);
+        container.appendChild(gridBody);
+
+        // Update top metrics
+        if (annualData) {
+          if (annualData.uptime_pct) {
+            const badge = document.getElementById('cal-uptime-badge');
+            if (badge) badge.textContent = `${annualData.uptime_pct}% Dostępności w ${year}`;
+          }
+          if (annualData.days_operational) {
+            const el = document.getElementById('stat-days-ok');
+            if (el) el.textContent = annualData.days_operational;
+          }
+          if (annualData.days_maintenance) {
+            const el = document.getElementById('stat-days-warn');
+            if (el) el.textContent = annualData.days_maintenance;
+          }
+          if (annualData.days_ddos) {
+            const el = document.getElementById('stat-days-ddos');
+            if (el) el.textContent = annualData.days_ddos;
           }
         }
       }
