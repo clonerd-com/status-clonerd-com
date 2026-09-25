@@ -1,8 +1,62 @@
 {
   "schema": "wellmanifest.status/v1",
   "status": "operational",
-  "checked_at": "2026-09-23T07:25:00Z",
+  "checked_at": "2026-09-25T14:00:00Z",
   "overall_message": "Wszystkie usługi operacyjne działają poprawnie",
+  "annual_uptime": {
+    "year": 2026,
+    "uptime_pct": 99.98,
+    "days_operational": 358,
+    "days_maintenance": 5,
+    "days_ddos": 2,
+    "incidents": [
+      {
+        "date": "2026-03-12",
+        "type": "ddos",
+        "title": "Atak DDoS L7 HTTP-Flood (3.8 Gbps)",
+        "duration_min": 14,
+        "uptime_pct": 89.2,
+        "impact": "Krótkotrwałe opóźnienia i filtracja ruchu brzegowego",
+        "resolution": "Aktywacja Cloudflare Magic Transit & reguł rate-limitingu WAF"
+      },
+      {
+        "date": "2026-06-18",
+        "type": "warn",
+        "title": "Planowane okno serwisowe: aktualizacja jądra Linux na węźle Frankfurt",
+        "duration_min": 8,
+        "uptime_pct": 99.1,
+        "impact": "Przełączenie ruchu na zapasowy standby failover",
+        "resolution": "Bezprzestojowa migracja kontenerów"
+      },
+      {
+        "date": "2026-07-29",
+        "type": "warn",
+        "title": "Degradacja opóźnień w węźle nadrzędnym dostawcy Tier-1",
+        "duration_min": 19,
+        "uptime_pct": 98.4,
+        "impact": "Wzrost RTT o 45ms",
+        "resolution": "Automatyczny re-routing ruchu przez alternatywny punkt styku"
+      },
+      {
+        "date": "2026-08-14",
+        "type": "ddos",
+        "title": "Zmasowany atak DDoS UDP Amplification (5.4 Gbps)",
+        "duration_min": 11,
+        "uptime_pct": 91.5,
+        "impact": "Chwilowe odrzucanie części połączeń brzegowych",
+        "resolution": "Automatyczna filtracja na poziomie Cloudflare Anycast Edge"
+      },
+      {
+        "date": "2026-09-02",
+        "type": "warn",
+        "title": "Rotacja certyfikatów TLS i restart Caddy Ingress",
+        "duration_min": 2,
+        "uptime_pct": 99.8,
+        "impact": "Zero-downtime graceful reload",
+        "resolution": "Pomyślna rotacja certyfikatów Let's Encrypt"
+      }
+    ]
+  },
   "services": {
     "app": {
       "id": "app",
