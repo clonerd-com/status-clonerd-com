@@ -263,8 +263,9 @@
       min-width: 720px;
     }
     .cal-months-row {
-      display: flex;
-      padding-left: 28px;
+      position: relative;
+      height: 16px;
+      margin-left: 28px;
       font-size: 10px;
       color: var(--muted);
       margin-bottom: 4px;
@@ -589,6 +590,13 @@ GET /status.json   → Structured JSON telemetry</pre>
       // ----------------------------------------------------------------------
       const MONTH_NAMES = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
 
+      function formatYMD(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
       function renderAnnualCalendar(annualData) {
         const container = document.getElementById('calendar-container');
         if (!container) return;
@@ -604,12 +612,13 @@ GET /status.json   → Structured JSON telemetry</pre>
         const startDate = new Date(year, 0, 1);
         const endDate = new Date(year, 11, 31);
         const today = new Date();
+        today.setHours(23, 59, 59, 999);
 
         // Calculate days and organize into weeks (starting Monday)
         const days = [];
         let curr = new Date(startDate);
         while (curr <= endDate) {
-          const dateStr = curr.toISOString().split('T')[0];
+          const dateStr = formatYMD(curr);
           // Get day of week: 0=Sun, 1=Mon... convert to Mon=0, Sun=6
           const jsDay = curr.getDay();
           const dayOfWeek = jsDay === 0 ? 6 : jsDay - 1;
@@ -657,17 +666,18 @@ GET /status.json   → Structured JSON telemetry</pre>
           weeks.push(currentWeek);
         }
 
-        // Months header row
+        // Months header row aligned to Thursday week column
         const monthsRow = document.createElement('div');
         monthsRow.className = 'cal-months-row';
         let lastMonth = -1;
         weeks.forEach((wk, wIdx) => {
-          const firstValid = wk.find(d => d !== null);
-          if (firstValid) {
-            const m = firstValid.dateObj.getMonth();
-            if (m !== lastMonth && (wIdx === 0 || firstValid.dateObj.getDate() <= 7)) {
+          const sampleDay = wk[3] || wk.find(d => d !== null);
+          if (sampleDay) {
+            const m = sampleDay.dateObj.getMonth();
+            if (m !== lastMonth) {
               const mSpan = document.createElement('span');
-              mSpan.style.width = '56px';
+              mSpan.style.position = 'absolute';
+              mSpan.style.left = `${wIdx * 14}px`;
               mSpan.textContent = MONTH_NAMES[m];
               monthsRow.appendChild(mSpan);
               lastMonth = m;
