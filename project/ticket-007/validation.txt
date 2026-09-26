@@ -1,0 +1,2 @@
+./project/governance-check.sh
+GOV-PASS: clean
