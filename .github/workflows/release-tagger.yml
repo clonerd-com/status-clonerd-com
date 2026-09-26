@@ -1,0 +1,60 @@
+name: release-tagger
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  auto-tag:
+    name: release / automated version tagger
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'clonerd-com'
+    steps:
+      - name: Checkout main branch with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Read VERSION and evaluate tag
+        id: tagger
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "VERSION" ]]; then
+            echo "Brak pliku VERSION, pomijam tagowanie."
+            exit 0
+          fi
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse "${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} juz istnieje lokalnie."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            echo "Tag ${TAG} juz istnieje na origin."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nowa wersja wykryta: ${TAG}"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create and push tag
+        if: steps.tagger.outputs.exists == 'false'
+        shell: bash
+        env:
+          TAG: ${{ steps.tagger.outputs.tag }}
+          VERSION: ${{ steps.tagger.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "wellmanifest-bot"
+          git config user.email "bot@wellmanifest.com"
+          git tag -a "${TAG}" -m "Release ${TAG} via automated PR merge [Wellmanifest Git Lifecycle]"
+          git push origin "${TAG}"
+          echo "Pomyslnie utworzono i wypchnieto tag ${TAG}!"
