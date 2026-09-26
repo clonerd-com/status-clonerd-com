@@ -70,6 +70,7 @@
           ".githooks/**",
           ".github/copilot-instructions.md",
           ".github/workflows/new-project-governance.yml",
+          ".github/**",
           ".gitignore",
           ".governance/**",
           ".subactor/**",
