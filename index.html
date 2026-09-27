@@ -535,7 +535,7 @@ GET /status.json   → Structured JSON telemetry</pre>
         let data = null;
         for (const ep of endpoints) {
           try {
-            const res = await fetch(ep + '?_t=' + Date.now());
+            const res = await fetch(ep + '?_t=' + Date.now(), { cache: 'no-store' });
             if (res.ok) {
               data = await res.json();
               break;
@@ -543,7 +543,7 @@ GET /status.json   → Structured JSON telemetry</pre>
           } catch (_) {}
         }
 
-        if (data && data.services) {
+        if (data && (data.services || data.checks || data.annual_uptime || data.domains)) {
           applyStatus(data);
         }
         if (btn) btn.disabled = false;
@@ -555,26 +555,48 @@ GET /status.json   → Structured JSON telemetry</pre>
         const timeEl = document.getElementById('overall-time');
         const dotEl = document.getElementById('overall-dot');
 
-        if (titleEl && data.overall_message) {
-          titleEl.textContent = data.overall_message;
+        if (titleEl) {
+          if (data.overall_message) {
+            titleEl.textContent = data.overall_message;
+          } else if (data.ok !== undefined) {
+            titleEl.textContent = data.ok ? 'Wszystkie systemy operacyjne działają prawidłowo' : 'Wykryto problem z infrastrukturą';
+          }
         }
         if (timeEl) {
-          const d = data.checked_at ? new Date(data.checked_at) : new Date();
-          timeEl.textContent = 'Ostatnia weryfikacja sondy: ' + d.toLocaleTimeString();
+          const raw = data.checked_at;
+          const d = typeof raw === 'number'
+            ? new Date(raw > 1e11 ? raw : raw * 1000)
+            : (raw ? new Date(raw) : new Date());
+          timeEl.textContent = 'Ostatnia weryfikacja sondy: ' + d.toLocaleTimeString('pl-PL');
         }
         if (dotEl) {
-          dotEl.style.background = data.status === 'operational' ? 'var(--accent)' : 'var(--warn)';
-          dotEl.style.boxShadow = '0 0 8px ' + (data.status === 'operational' ? 'var(--accent)' : 'var(--warn)');
+          const isOk = data.status === 'operational' || data.ok === true;
+          dotEl.style.background = isOk ? 'var(--accent)' : 'var(--warn)';
+          dotEl.style.boxShadow = '0 0 8px ' + (isOk ? 'var(--accent)' : 'var(--warn)');
         }
 
-        for (const [key, svc] of Object.entries(data.services)) {
+        const svcs = data.services || {};
+        if (Object.keys(svcs).length === 0 && data.domains) {
+          data.domains.forEach(d => {
+            const key = d.name || (d.domain ? d.domain.split('.')[0] : null);
+            if (key) {
+              svcs[key] = {
+                status: d.ok ? 'operational' : 'degraded',
+                latency_ms: d.latency_ms
+              };
+            }
+          });
+        }
+
+        for (const [key, svc] of Object.entries(svcs)) {
           const card = document.querySelector('.card[data-service="' + key + '"]');
           if (!card) continue;
 
           const badge = card.querySelector('[data-badge]');
           if (badge) {
-            badge.className = 'badge ' + (svc.status === 'operational' ? 'badge-ok' : 'badge-warn');
-            badge.textContent = svc.status === 'operational' ? 'Dostępny' : 'Uwaga';
+            const op = svc.status === 'operational' || svc.ok === true;
+            badge.className = 'badge ' + (op ? 'badge-ok' : 'badge-warn');
+            badge.textContent = op ? 'Dostępny' : 'Uwaga';
           }
           const latency = card.querySelector('[data-latency]');
           if (latency && svc.latency_ms != null) {
@@ -597,16 +619,40 @@ GET /status.json   → Structured JSON telemetry</pre>
         return `${y}-${m}-${day}`;
       }
 
+      let calendarRendered = false;
+
       function renderAnnualCalendar(annualData) {
         const container = document.getElementById('calendar-container');
         if (!container) return;
-        container.innerHTML = '';
 
         const year = annualData?.year || 2026;
         const incidents = (annualData?.incidents || []).reduce((acc, inc) => {
           acc[inc.date] = inc;
           return acc;
         }, {});
+
+        // Update top metrics
+        if (annualData) {
+          if (annualData.uptime_pct) {
+            const badge = document.getElementById('cal-uptime-badge');
+            if (badge) badge.textContent = `${annualData.uptime_pct}% Dostępności w ${year}`;
+          }
+          if (annualData.days_operational) {
+            const el = document.getElementById('stat-days-ok');
+            if (el) el.textContent = annualData.days_operational;
+          }
+          if (annualData.days_maintenance) {
+            const el = document.getElementById('stat-days-warn');
+            if (el) el.textContent = annualData.days_maintenance;
+          }
+          if (annualData.days_ddos) {
+            const el = document.getElementById('stat-days-ddos');
+            if (el) el.textContent = annualData.days_ddos;
+          }
+        }
+
+        if (calendarRendered && container.children.length > 0) return;
+        container.innerHTML = '';
 
         // Build array of all days in the year
         const startDate = new Date(year, 0, 1);
@@ -619,7 +665,6 @@ GET /status.json   → Structured JSON telemetry</pre>
         let curr = new Date(startDate);
         while (curr <= endDate) {
           const dateStr = formatYMD(curr);
-          // Get day of week: 0=Sun, 1=Mon... convert to Mon=0, Sun=6
           const jsDay = curr.getDay();
           const dayOfWeek = jsDay === 0 ? 6 : jsDay - 1;
 
@@ -646,7 +691,6 @@ GET /status.json   → Structured JSON telemetry</pre>
         // Group into weeks
         const weeks = [];
         let currentWeek = [];
-        // Pad first week if year didn't start on Monday
         const firstDayOfWeek = days[0].dayOfWeek;
         for (let i = 0; i < firstDayOfWeek; i++) {
           currentWeek.push(null);
@@ -666,22 +710,35 @@ GET /status.json   → Structured JSON telemetry</pre>
           weeks.push(currentWeek);
         }
 
-        // Months header row aligned to Thursday week column
+        // Months header row: aligned to the first full week (Monday <= 7) of each month
         const monthsRow = document.createElement('div');
         monthsRow.className = 'cal-months-row';
         let lastMonth = -1;
+        let lastLeftPx = -50;
         weeks.forEach((wk, wIdx) => {
-          const sampleDay = wk[3] || wk.find(d => d !== null);
-          if (sampleDay) {
-            const m = sampleDay.dateObj.getMonth();
-            if (m !== lastMonth) {
-              const mSpan = document.createElement('span');
-              mSpan.style.position = 'absolute';
-              mSpan.style.left = `${wIdx * 14}px`;
-              mSpan.textContent = MONTH_NAMES[m];
-              monthsRow.appendChild(mSpan);
-              lastMonth = m;
+          const monday = wk[0];
+          if (monday) {
+            const m = monday.dateObj.getMonth();
+            if (m !== lastMonth && monday.dateObj.getDate() <= 7) {
+              const leftPx = wIdx * 14;
+              if (leftPx - lastLeftPx >= 28) {
+                const mSpan = document.createElement('span');
+                mSpan.style.position = 'absolute';
+                mSpan.style.left = `${leftPx}px`;
+                mSpan.textContent = MONTH_NAMES[m];
+                monthsRow.appendChild(mSpan);
+                lastMonth = m;
+                lastLeftPx = leftPx;
+              }
             }
+          } else if (wIdx === 0) {
+            const mSpan = document.createElement('span');
+            mSpan.style.position = 'absolute';
+            mSpan.style.left = '0px';
+            mSpan.textContent = MONTH_NAMES[0];
+            monthsRow.appendChild(mSpan);
+            lastMonth = 0;
+            lastLeftPx = 0;
           }
         });
 
@@ -715,7 +772,8 @@ GET /status.json   → Structured JSON telemetry</pre>
               cell.dataset.status = day.status;
 
               // Tooltip events
-              cell.addEventListener('mouseenter', (e) => {
+              cell.addEventListener('mouseenter', () => {
+                if (!tooltip) return;
                 let badgeHtml = '';
                 let descHtml = '';
                 const parts = day.date.split('-');
@@ -747,7 +805,7 @@ GET /status.json   → Structured JSON telemetry</pre>
               });
 
               cell.addEventListener('mouseleave', () => {
-                tooltip.style.display = 'none';
+                if (tooltip) tooltip.style.display = 'none';
               });
             }
 
@@ -761,30 +819,32 @@ GET /status.json   → Structured JSON telemetry</pre>
 
         container.appendChild(monthsRow);
         container.appendChild(gridBody);
+        calendarRendered = true;
+      }
 
-        // Update top metrics
-        if (annualData) {
-          if (annualData.uptime_pct) {
-            const badge = document.getElementById('cal-uptime-badge');
-            if (badge) badge.textContent = `${annualData.uptime_pct}% Dostępności w ${year}`;
-          }
-          if (annualData.days_operational) {
-            const el = document.getElementById('stat-days-ok');
-            if (el) el.textContent = annualData.days_operational;
-          }
-          if (annualData.days_maintenance) {
-            const el = document.getElementById('stat-days-warn');
-            if (el) el.textContent = annualData.days_maintenance;
-          }
-          if (annualData.days_ddos) {
-            const el = document.getElementById('stat-days-ddos');
-            if (el) el.textContent = annualData.days_ddos;
-          }
-        }
+      function setupLiveStream() {
+        if (typeof EventSource === 'undefined') return;
+        try {
+          const sse = new EventSource('/status/stream');
+          sse.onmessage = (e) => {
+            try {
+              const payload = JSON.parse(e.data);
+              if (payload.event === 'initial_status' && payload.data) {
+                applyStatus(payload.data);
+              } else if (payload.event?.startsWith('incident_')) {
+                fetchStatus();
+              }
+            } catch (_) {}
+          };
+          sse.onerror = () => {
+            // EventSource handles reconnection automatically
+          };
+        } catch (_) {}
       }
 
       document.getElementById('btn-refresh')?.addEventListener('click', fetchStatus);
       fetchStatus();
+      setupLiveStream();
       setInterval(fetchStatus, 15000);
     })();
   </script>

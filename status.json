@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.status/v1",
   "status": "operational",
-  "checked_at": "2026-09-25T14:00:00Z",
+  "checked_at": "2026-09-27T07:28:00Z",
   "overall_message": "Wszystkie usługi operacyjne działają poprawnie",
   "annual_uptime": {
     "year": 2026,
