@@ -151,6 +151,66 @@
       color: var(--err);
       border: 1px solid rgba(248, 113, 113, 0.3);
     }
+    .badge-pending {
+      background: rgba(161, 183, 184, 0.15);
+      color: var(--muted);
+      border: 1px solid rgba(161, 183, 184, 0.3);
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 28px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -6px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .methodology-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .methodology-card h2 {
+      font-size: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .methodology-item {
+      background: #090e0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .methodology-item h4 {
+      color: var(--accent);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .methodology-item p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
     .card p {
       font-size: 13px;
       color: var(--muted);
@@ -505,6 +565,18 @@
     </div>
     <p class="lead">Bieżący stan dostępności usług, sieci lokalnej i sond kontrolnych platformy Clonerd.</p>
 
+    <!-- Overall Probe Status Summary (STATUS-02, STATUS-03) -->
+    <div class="status-summary" id="overall-status-box" style="background: rgba(161, 183, 184, 0.06); border-color: rgba(161, 183, 184, 0.2);">
+      <div class="status-dot" id="overall-dot" style="background: var(--muted); box-shadow: none;"></div>
+      <div style="flex-grow: 1;">
+        <strong id="overall-title" style="color: var(--text);">Oczekiwanie na pomiar sondy...</strong>
+        <div style="display: flex; gap: 16px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap;">
+          <span id="overall-time">Ostatnia weryfikacja: oczekiwanie</span>
+          <span id="data-age-badge" class="badge badge-pending">Wiek danych: --</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Annual GitHub-style Uptime Contribution Calendar -->
     <div class="calendar-card" id="annual-calendar-card">
       <div class="calendar-header">
@@ -512,23 +584,23 @@
           <h2>📅 Roczny Kalendarz Dostępności i Incydentów</h2>
           <div class="calendar-subtitle">Wizualizacja każdego dnia roku w siatce GitHub. Zielone: brak przerw, Pomarańczowe: przerwy/serwis, Czerwone: atak DDoS &amp; przerwy.</div>
         </div>
-        <div class="badge badge-ok" id="cal-uptime-badge" style="font-size: 13px; padding: 6px 12px;">
-          99.98% Dostępności w 2026
+        <div class="badge badge-pending" id="cal-uptime-badge" style="font-size: 13px; padding: 6px 12px;">
+          Oczekiwanie na pomiar...
         </div>
       </div>
 
       <div class="calendar-metrics">
         <div class="cal-chip">
           <span class="cal-chip-dot" style="background: #10b981;"></span>
-          <span><strong id="stat-days-ok">358</strong> dni bez zakłóceń (100% Sprawność)</span>
+          <span><strong id="stat-days-ok">--</strong> dni bez zakłóceń (100% Sprawność)</span>
         </div>
         <div class="cal-chip">
           <span class="cal-chip-dot" style="background: #f59e0b;"></span>
-          <span><strong id="stat-days-warn">5</strong> dni z przerwami / oknami serwisowymi</span>
+          <span><strong id="stat-days-warn">--</strong> dni z przerwami / oknami serwisowymi</span>
         </div>
         <div class="cal-chip">
           <span class="cal-chip-dot" style="background: #ef4444; box-shadow: 0 0 6px #ef4444;"></span>
-          <span><strong id="stat-days-ddos">2</strong> zneutralizowane ataki DDoS</span>
+          <span><strong id="stat-days-ddos">--</strong> zneutralizowanych ataków DDoS</span>
         </div>
       </div>
 
@@ -563,11 +635,14 @@
     <!-- Floating Tooltip -->
     <div id="cal-tooltip"></div>
 
+    <!-- STATUS-06: Clonerd Core Cloud SLA -->
+    <div class="section-title">☁️ Rdzenne Usługi Chmurowe (Clonerd Core Cloud SLA)</div>
+    <div class="section-note">Główne węzły klastra i publiczne punkty końcowe objęte gwarancją SLA 99.98%.</div>
     <div class="status-grid">
       <div class="card" data-service="app">
         <div class="card-header">
           <h3>Panel Webowy (PWA)</h3>
-          <span class="badge badge-ok" data-badge>Dostępny</span>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
         </div>
         <p>Aplikacja webowa, orkiestrator procesów i interfejs reaktywny.</p>
         <div class="card-footer">
@@ -578,7 +653,7 @@
       <div class="card" data-service="api">
         <div class="card-header">
           <h3>Control Plane API</h3>
-          <span class="badge badge-ok" data-badge>Dostępny</span>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
         </div>
         <p>Punkt końcowy REST/WebSocket dla synchronizacji urządzeń i telemetryki.</p>
         <div class="card-footer">
@@ -589,7 +664,7 @@
       <div class="card" data-service="user">
         <div class="card-header">
           <h3>Autentykacja &amp; Tożsamości</h3>
-          <span class="badge badge-ok" data-badge>Dostępny</span>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
         </div>
         <p>Dystrybucja tokenów RFC 8628, federacja sesji i Digital Twins.</p>
         <div class="card-footer">
@@ -600,7 +675,7 @@
       <div class="card" data-service="docs">
         <div class="card-header">
           <h3>Baza Wiedzy &amp; Dokumentacja</h3>
-          <span class="badge badge-ok" data-badge>Dostępny</span>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
         </div>
         <p>Katalog widoków, specyfikacje i przewodniki wdrożeniowe.</p>
         <div class="card-footer">
@@ -608,12 +683,35 @@
           <span class="latency" data-latency>-- ms</span>
         </div>
       </div>
-      <div class="card" data-service="mesh">
+    </div>
+
+    <!-- STATUS-06: Synthetic Task Execution Probe -->
+    <div class="section-title">🧪 Syntetyczna Sonda Wykonania Zadania (Synthetic E2E Probe)</div>
+    <div class="section-note">Niezależny test end-to-end weryfikujący pełny cykl klonowania środowiska i wykonania zadania, a nie tylko odpowiedź serwera WWW.</div>
+    <div class="status-grid">
+      <div class="card" data-service="synthetic_probe" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <h3>Syntetyczny Cykl Wykonania Zadania (E2E Workflow Probe)</h3>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
+        </div>
+        <p>Symulowany pełny przebieg: rejestracja zadania (task_create) → izolacja CoW (cow_clone) → wykonanie kodu i asercja wyniku → podpisanie paragonu Paxlet/Merkle → automatyczny teardown.</p>
+        <div class="card-footer" style="flex-wrap: wrap; gap: 8px;">
+          <code id="synthetic-probe-urn">urn:paxlet:receipt:e2e-synthetic-probe</code>
+          <span class="latency" data-latency>-- ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS-06: Client Device Mesh -->
+    <div class="section-title">💻 Infrastruktura Lokalna Klienta (Device Mesh &amp; noVNC)</div>
+    <div class="section-note">Stan urządzeń lokalnych użytkownika i tuneli LAN/Wireguard. Kondycja zależy od stacji roboczej klienta i nie wpływa na SLA rdzennych usług chmurowych.</div>
+    <div class="status-grid">
+      <div class="card" data-service="mesh" style="grid-column: 1 / -1;">
         <div class="card-header">
           <h3>Lokalny Device Mesh</h3>
-          <span class="badge badge-ok" data-badge>Dostępny</span>
+          <span class="badge badge-pending" data-badge>Oczekiwanie...</span>
         </div>
-        <p>Bezpośrednie tunele maszyna-maszyna, noVNC oraz profile narzędzi AI.</p>
+        <p>Bezpośrednie tunele maszyna-maszyna, noVNC oraz profile narzędzi AI stacji roboczych.</p>
         <div class="card-footer">
           <code>mesh://local-mesh</code>
           <span class="latency" data-latency>-- ms</span>
@@ -677,6 +775,32 @@
       </div>
     </div>
 
+    <!-- Metodologia Pomiaru Dostępności (STATUS-05) -->
+    <div class="methodology-card" id="methodology-card">
+      <div class="calendar-title-group">
+        <h2>📐 Metodologia Pomiaru Dostępności (SLA 99.98%)</h2>
+        <div class="calendar-subtitle">Zasady obliczania wskaźnika dostępności, kwalifikacji incydentów i różnicowania awarii od prac planowanych.</div>
+      </div>
+      <div class="methodology-grid">
+        <div class="methodology-item">
+          <h4>Zakres i Okres Obliczeniowy</h4>
+          <p>Wskaźnik uptime wyliczany jest w skali roku kalendarzowego (365 dni = 525 600 minut). Wynik 99.98% dopuszcza maksymalnie 105 minut nieplanowanych przerw w skali całego roku.</p>
+        </div>
+        <div class="methodology-item">
+          <h4>Planowane Okna Konserwacyjne</h4>
+          <p>Prace serwisowe zapowiedziane z co najmniej 48-godzinnym wyprzedzeniem są rejestrowane jako <code>days_maintenance</code> i nie obniżają wskaźnika dostępności SLA pod warunkiem zamknięcia w oknie serwisowym.</p>
+        </div>
+        <div class="methodology-item">
+          <h4>Ataki DDoS i Mitygacja L3/L7</h4>
+          <p>Ruch wolumetryczny i wektory L7 są filtrowane przez Anycast Edge i WAF. Zdarzenia zneutralizowane bez wpływu na rdzenny interfejs są raportowane transparentnie w kalendarzu (<code>days_ddos</code>).</p>
+        </div>
+        <div class="methodology-item">
+          <h4>Sondy Syntetyczne E2E vs Ping</h4>
+          <p>Odpowiedź HTTP 200 na stronie głównej nie oznacza pełnego sukcesu. Dostępność potwierdza syntetyczna sonda zadaniowa wykonująca operację klonowania i generująca dowód kryptograficzny Merkle.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="endpoints-card">
       <strong>Maszynowe punkty telemetryczne:</strong>
       <p style="font-size:13px;color:var(--muted);">Automatyczne monitory i agenci mogą pobierać stan w formacie maszynowym:</p>
@@ -692,6 +816,28 @@ GET /status.json   → Structured JSON telemetry</pre>
 
       const endpoints = ['status.json', 'public/status.json', '/status.json'];
       let isFetching = false;
+      let lastCheckedTime = null;
+
+      function updateDataAge() {
+        const ageEl = document.getElementById('data-age-badge');
+        if (!ageEl) return;
+        if (!lastCheckedTime) {
+          ageEl.className = 'badge badge-pending';
+          ageEl.textContent = 'Wiek danych: oczekiwanie';
+          return;
+        }
+        const diffSec = Math.floor((Date.now() - lastCheckedTime.getTime()) / 1000);
+        if (diffSec < 60) {
+          ageEl.className = 'badge badge-ok';
+          ageEl.textContent = `Wiek danych: ${diffSec}s temu`;
+        } else if (diffSec < 300) {
+          ageEl.className = 'badge badge-warn';
+          ageEl.textContent = `Wiek danych: ${Math.floor(diffSec / 60)}m ${diffSec % 60}s temu`;
+        } else {
+          ageEl.className = 'badge badge-err';
+          ageEl.textContent = `Wiek danych: ${Math.floor(diffSec / 60)}m temu (nieaktualne!)`;
+        }
+      }
 
       async function fetchStatus() {
         if (isFetching) return;
@@ -700,29 +846,82 @@ GET /status.json   → Structured JSON telemetry</pre>
         if (btn) btn.disabled = true;
 
         let data = null;
+        let lastError = null;
         for (const ep of endpoints) {
           try {
-            const res = await fetch(ep + '?_t=' + Date.now(), { cache: 'no-store' });
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 6000);
+            const res = await fetch(ep + '?_t=' + Date.now(), {
+              cache: 'no-store',
+              signal: controller.signal
+            });
+            clearTimeout(timeoutId);
             if (res.ok) {
               data = await res.json();
               break;
+            } else {
+              lastError = new Error('HTTP ' + res.status);
             }
-          } catch (_) {}
+          } catch (err) {
+            lastError = err;
+          }
         }
 
         if (data && (data.services || data.checks || data.annual_uptime || data.domains)) {
+          lastCheckedTime = new Date();
+          updateDataAge();
           applyStatus(data);
+        } else {
+          applyStatusError(lastError || new Error('Brak danych'));
         }
         if (btn) btn.disabled = false;
         isFetching = false;
+      }
+
+      function applyStatusError(err) {
+        const titleEl = document.getElementById('overall-title');
+        const dotEl = document.getElementById('overall-dot');
+        const ageEl = document.getElementById('data-age-badge');
+        const box = document.getElementById('overall-status-box');
+
+        if (titleEl) {
+          titleEl.textContent = 'Stan niepotwierdzony: brak łączności z sondą pomiarową';
+          titleEl.style.color = 'var(--err)';
+        }
+        if (dotEl) {
+          dotEl.style.background = 'var(--err)';
+          dotEl.style.boxShadow = '0 0 8px var(--err)';
+        }
+        if (box) {
+          box.style.background = 'rgba(248, 113, 113, 0.08)';
+          box.style.borderColor = 'rgba(248, 113, 113, 0.3)';
+        }
+        if (ageEl && !lastCheckedTime) {
+          ageEl.className = 'badge badge-err';
+          ageEl.textContent = 'Błąd odczytu sondy';
+        }
+
+        document.querySelectorAll('.card [data-badge]').forEach(b => {
+          if (b.classList.contains('badge-pending')) {
+            b.className = 'badge badge-warn';
+            b.textContent = 'Niepotwierdzony';
+          }
+        });
       }
 
       function applyStatus(data) {
         const titleEl = document.getElementById('overall-title');
         const timeEl = document.getElementById('overall-time');
         const dotEl = document.getElementById('overall-dot');
+        const box = document.getElementById('overall-status-box');
 
+        const isOk = data.status === 'operational' || data.ok === true;
+        if (box) {
+          box.style.background = isOk ? 'rgba(33, 239, 173, 0.08)' : 'rgba(251, 191, 36, 0.08)';
+          box.style.borderColor = isOk ? 'rgba(33, 239, 173, 0.3)' : 'rgba(251, 191, 36, 0.3)';
+        }
         if (titleEl) {
+          titleEl.style.color = isOk ? 'var(--accent)' : 'var(--warn)';
           if (data.overall_message) {
             titleEl.textContent = data.overall_message;
           } else if (data.ok !== undefined) {
@@ -737,7 +936,6 @@ GET /status.json   → Structured JSON telemetry</pre>
           timeEl.textContent = 'Ostatnia weryfikacja sondy: ' + d.toLocaleTimeString('pl-PL');
         }
         if (dotEl) {
-          const isOk = data.status === 'operational' || data.ok === true;
           dotEl.style.background = isOk ? 'var(--accent)' : 'var(--warn)';
           dotEl.style.boxShadow = '0 0 8px ' + (isOk ? 'var(--accent)' : 'var(--warn)');
         }
@@ -768,6 +966,16 @@ GET /status.json   → Structured JSON telemetry</pre>
           const latency = card.querySelector('[data-latency]');
           if (latency && svc.latency_ms != null) {
             latency.textContent = svc.latency_ms + ' ms';
+          }
+        }
+
+        // Special handling for synthetic probe Paxlet receipt URN
+        const synth = svcs['synthetic_probe'];
+        if (synth) {
+          const urnEl = document.getElementById('synthetic-probe-urn');
+          if (urnEl && synth.paxlet_receipt) {
+            urnEl.textContent = synth.paxlet_receipt;
+            urnEl.title = 'Test flow: ' + (synth.test_flow || '');
           }
         }
 
@@ -859,7 +1067,7 @@ GET /status.json   → Structured JSON telemetry</pre>
       }
 
       // ----------------------------------------------------------------------
-      // GitHub-Style Annual Uptime Contribution Calendar
+      // GitHub-Style Annual Uptime Contribution Calendar (STATUS-01, STATUS-04)
       // ----------------------------------------------------------------------
       const MONTH_NAMES = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
 
@@ -870,39 +1078,42 @@ GET /status.json   → Structured JSON telemetry</pre>
         return `${y}-${m}-${day}`;
       }
 
-      let calendarRendered = false;
-
       function renderAnnualCalendar(annualData) {
         const container = document.getElementById('calendar-container');
         if (!container) return;
 
         const year = annualData?.year || 2026;
+        // Group incidents by date supporting multiple incidents per day (STATUS-04)
         const incidents = (annualData?.incidents || []).reduce((acc, inc) => {
-          acc[inc.date] = inc;
+          if (!acc[inc.date]) acc[inc.date] = [];
+          acc[inc.date].push(inc);
           return acc;
         }, {});
 
-        // Update top metrics
+        // Update top metrics checking explicitly for != null (STATUS-01)
         if (annualData) {
-          if (annualData.uptime_pct) {
+          if (annualData.uptime_pct != null) {
             const badge = document.getElementById('cal-uptime-badge');
-            if (badge) badge.textContent = `${annualData.uptime_pct}% Dostępności w ${year}`;
+            if (badge) {
+              badge.textContent = `${annualData.uptime_pct}% Dostępności w ${year}`;
+              badge.className = 'badge badge-ok';
+            }
           }
-          if (annualData.days_operational) {
+          if (annualData.days_operational != null) {
             const el = document.getElementById('stat-days-ok');
             if (el) el.textContent = annualData.days_operational;
           }
-          if (annualData.days_maintenance) {
+          if (annualData.days_maintenance != null) {
             const el = document.getElementById('stat-days-warn');
             if (el) el.textContent = annualData.days_maintenance;
           }
-          if (annualData.days_ddos) {
+          if (annualData.days_ddos != null) {
             const el = document.getElementById('stat-days-ddos');
             if (el) el.textContent = annualData.days_ddos;
           }
         }
 
-        if (calendarRendered && container.children.length > 0) return;
+        // Re-render calendar smoothly on each data update (STATUS-04)
         container.innerHTML = '';
 
         // Build array of all days in the year
@@ -919,13 +1130,14 @@ GET /status.json   → Structured JSON telemetry</pre>
           const jsDay = curr.getDay();
           const dayOfWeek = jsDay === 0 ? 6 : jsDay - 1;
 
+          const dayIncidents = incidents[dateStr] || [];
           let status = 'ok';
-          let incident = incidents[dateStr] || null;
 
           if (curr > today) {
             status = 'future';
-          } else if (incident) {
-            status = incident.type === 'ddos' ? 'ddos' : 'warn';
+          } else if (dayIncidents.length > 0) {
+            const hasDdos = dayIncidents.some(i => i.type === 'ddos');
+            status = hasDdos ? 'ddos' : 'warn';
           }
 
           days.push({
@@ -933,7 +1145,7 @@ GET /status.json   → Structured JSON telemetry</pre>
             dateObj: new Date(curr),
             dayOfWeek: dayOfWeek,
             status: status,
-            incident: incident,
+            incidents: dayIncidents,
           });
 
           curr.setDate(curr.getDate() + 1);
@@ -1022,7 +1234,7 @@ GET /status.json   → Structured JSON telemetry</pre>
               cell.dataset.date = day.date;
               cell.dataset.status = day.status;
 
-              // Tooltip events
+              // Tooltip events supporting multiple incidents (STATUS-04)
               cell.addEventListener('mouseenter', () => {
                 if (!tooltip) return;
                 let badgeHtml = '';
@@ -1033,12 +1245,20 @@ GET /status.json   → Structured JSON telemetry</pre>
                 if (day.status === 'ok') {
                   badgeHtml = '<span style="color: #10b981; font-weight: 700;">🟢 100% Dostępności</span>';
                   descHtml = 'Wszystkie sondy pomyślne. Brak przerw w działaniu.';
-                } else if (day.status === 'warn') {
-                  badgeHtml = `<span style="color: #f59e0b; font-weight: 700;">🟧 Przerwa techniczna (${day.incident?.uptime_pct || 98.4}%)</span>`;
-                  descHtml = `<strong>${day.incident?.title || 'Prace serwisowe'}</strong><br/>Czas trwania: ${day.incident?.duration_min || 15} min.<br/><span style="color: var(--muted); font-size: 11px;">${day.incident?.resolution || 'Pomyślna mitygacja'}</span>`;
-                } else if (day.status === 'ddos') {
-                  badgeHtml = `<span style="color: #ef4444; font-weight: 700;">🟥 Atak DDoS &amp; Przerwa (${day.incident?.uptime_pct || 89.2}%)</span>`;
-                  descHtml = `<strong>${day.incident?.title || 'Zmasowany atak DDoS'}</strong><br/>Wpływ: ${day.incident?.impact || 'Zwiększone opóźnienia'}<br/><span style="color: #f87171; font-size: 11px;">Mitygacja: ${day.incident?.resolution || 'Filtracja WAF/Anycast Edge'}</span>`;
+                } else if (day.status === 'warn' || day.status === 'ddos') {
+                  const isDdos = day.status === 'ddos';
+                  const dotColor = isDdos ? '#ef4444' : '#f59e0b';
+                  const titleText = isDdos ? '🟥 Zdarzenie DDoS &amp; Przerwa' : '🟧 Prace serwisowe / przerwa';
+                  const minUptime = Math.min(...day.incidents.map(i => i.uptime_pct || 98.4));
+                  badgeHtml = `<span style="color: ${dotColor}; font-weight: 700;">${titleText} (${minUptime}%)</span>`;
+                  descHtml = day.incidents.map(inc => `
+                    <div style="margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                      <strong>${inc.title || 'Incydent'}</strong><br/>
+                      Czas trwania: ${inc.duration_min || 15} min.<br/>
+                      <span style="color: var(--muted); font-size: 11px;">Wpływ: ${inc.impact || 'Zwiększone opóźnienia'}</span><br/>
+                      <span style="color: var(--accent); font-size: 11px;">Mitygacja: ${inc.resolution || 'Pomyślna mitygacja'}</span>
+                    </div>
+                  `).join('');
                 } else {
                   badgeHtml = '<span style="color: var(--muted);">Oczekuje na pomiar</span>';
                   descHtml = 'Przyszły dzień w harmonogramie.';
@@ -1070,7 +1290,6 @@ GET /status.json   → Structured JSON telemetry</pre>
 
         container.appendChild(monthsRow);
         container.appendChild(gridBody);
-        calendarRendered = true;
       }
 
       function setupLiveStream() {
@@ -1096,6 +1315,7 @@ GET /status.json   → Structured JSON telemetry</pre>
       document.getElementById('btn-refresh')?.addEventListener('click', fetchStatus);
       fetchStatus();
       setupLiveStream();
+      setInterval(updateDataAge, 1000);
       setInterval(fetchStatus, 15000);
     })();
   </script>

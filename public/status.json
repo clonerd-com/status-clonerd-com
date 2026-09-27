@@ -76,6 +76,15 @@
       "url": "/mesh/status",
       "novnc_ports": "6081-6086",
       "novnc_matrix_policy": "strict-enforced"
+    },
+    "synthetic_probe": {
+      "id": "synthetic_probe",
+      "name": "Syntetyczna Sonda E2E (Task Execution)",
+      "status": "operational",
+      "latency_ms": 118,
+      "url": "test://e2e-synthetic-flow",
+      "test_flow": "task_create -> cow_clone -> execute_verify -> receipt_sign -> teardown",
+      "paxlet_receipt": "urn:paxlet:receipt:e2e-synthetic-pass-20260927"
     }
   },
   "autonomous_healing": {
