@@ -1,8 +1,8 @@
 {
   "schema": "wellmanifest.status/v1",
-  "status": "operational",
-  "checked_at": "2026-09-27T07:28:00Z",
-  "overall_message": "Wszystkie usługi operacyjne działają poprawnie",
+  "status": "degraded",
+  "checked_at": "2026-09-27T12:31:04.087673Z",
+  "overall_message": "Wykryto degradacj\u0119 1 us\u0142ug (autonomiczne samoleczenie aktywne)",
   "annual_uptime": {
     "year": 2026,
     "uptime_pct": 99.98,
@@ -13,29 +13,29 @@
       {
         "date": "2026-08-28",
         "type": "warn",
-        "title": "Wdrożenie standardu governance wellmanifest/new-project 0.20.32",
+        "title": "Wdro\u017cenie standardu governance wellmanifest/new-project 0.20.32",
         "duration_min": 5,
         "uptime_pct": 99.8,
-        "impact": "Planowany restart rejestru procesów oraz weryfikacja polityk policy-as-code",
-        "resolution": "Pomyślna weryfikacja sum kontrolnych manifest.lock.json"
+        "impact": "Planowany restart rejestru proces\u00f3w oraz weryfikacja polityk policy-as-code",
+        "resolution": "Pomy\u015blna weryfikacja sum kontrolnych manifest.lock.json"
       },
       {
         "date": "2026-09-12",
         "type": "warn",
-        "title": "Migracja silnika cyfrowych bliźniaków do natywnego workspace twinerd (Rust)",
+        "title": "Migracja silnika cyfrowych bli\u017aniak\u00f3w do natywnego workspace twinerd (Rust)",
         "duration_min": 12,
         "uptime_pct": 99.2,
-        "impact": "Przełączenie mikrousług telemetrycznych na dedykowany silnik Rust twinerd",
-        "resolution": "Pomyślny sync klastra telemetrycznego"
+        "impact": "Prze\u0142\u0105czenie mikrous\u0142ug telemetrycznych na dedykowany silnik Rust twinerd",
+        "resolution": "Pomy\u015blny sync klastra telemetrycznego"
       },
       {
         "date": "2026-09-26",
         "type": "warn",
-        "title": "Hotfix kontenera płatności pay-clonerd-com oraz separacja wektora L7 do tarpitu Caddy",
+        "title": "Hotfix kontenera p\u0142atno\u015bci pay-clonerd-com oraz separacja wektora L7 do tarpitu Caddy",
         "duration_min": 7,
         "uptime_pct": 99.6,
-        "impact": "Krótkotrwała niedostępność bramki Stripe/Pay podczas aktualizacji pakietu cryptography",
-        "resolution": "Uruchomienie kontenera pay-clonerd-com i izolacja złośliwych sond L7 w tarpicie"
+        "impact": "Kr\u00f3tkotrwa\u0142a niedost\u0119pno\u015b\u0107 bramki Stripe/Pay podczas aktualizacji pakietu cryptography",
+        "resolution": "Uruchomienie kontenera pay-clonerd-com i izolacja z\u0142o\u015bliwych sond L7 w tarpicie"
       }
     ]
   },
@@ -56,7 +56,7 @@
     },
     "user": {
       "id": "user",
-      "name": "Autentykacja & Tożsamości",
+      "name": "Autentykacja & To\u017csamo\u015bci",
       "status": "operational",
       "latency_ms": 16,
       "url": "https://user.clonerd.com"
@@ -73,7 +73,20 @@
       "name": "Lokalny Device Mesh & noVNC",
       "status": "operational",
       "latency_ms": 3,
-      "url": "/mesh/status"
+      "url": "/mesh/status",
+      "novnc_ports": "6081-6086",
+      "novnc_matrix_policy": "strict-enforced"
     }
+  },
+  "autonomous_healing": {
+    "supervisor_urn": "urn:paxlet:supervisor:self-healing",
+    "healer_status": "active",
+    "last_cycle": "2026-09-27T12:31:04.087673Z",
+    "total_targets_monitored": 5,
+    "healthy_targets": 4,
+    "heals_performed_last_cycle": 1,
+    "receipts_total": 2,
+    "last_receipt_digest": "sha256:9d5ac17da986f780ef69663ee41247e9b7783e9f71936d1944d23f532dfa82a5",
+    "last_receipt_time": "2026-09-27T12:30:58.979014Z"
   }
 }

@@ -351,6 +351,117 @@
       height: 10px;
       border-radius: 2px;
       display: inline-block;
+    /* Autonomous Healing & Koru Receipts */
+    .healing-card, .novnc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .healing-header, .novnc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .healing-title-group h2, .novnc-title-group h2 {
+      font-size: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .healing-subtitle, .novnc-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .healing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .metric-box {
+      background: #090e0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metric-sub {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      font-family: var(--font-mono);
+    }
+    .novnc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .novnc-slot {
+      background: #090e0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all .15s ease;
+    }
+    .novnc-slot:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .novnc-slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .novnc-port {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .novnc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+    .novnc-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .novnc-policy {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
     }
 
     /* Floating Tooltip */
@@ -510,6 +621,62 @@
       </div>
     </div>
 
+    <!-- Autonomous Healing & Koru Receipts -->
+    <div class="healing-card" id="autonomous-healing-card">
+      <div class="healing-header">
+        <div class="healing-title-group">
+          <h2>🛡️ Autonomiczne Samoleczenie &amp; Paragony Koru</h2>
+          <div class="healing-subtitle">Rejestr deterministycznych transakcji i samonaprawy klastra (specyfikacja Paxlet / Koru 0.1).</div>
+        </div>
+        <div class="badge badge-ok" id="healing-status-badge">
+          Aktywny Healer
+        </div>
+      </div>
+
+      <div class="healing-grid">
+        <div class="metric-box">
+          <div class="metric-label">Status Nadzorcy</div>
+          <div class="metric-value">
+            <span class="novnc-dot" id="healer-dot"></span>
+            <span id="healer-status-text">Aktywny</span>
+          </div>
+          <div class="metric-sub" id="supervisor-urn">urn:paxlet:supervisor:self-healing</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Zarejestrowane Paragony</div>
+          <div class="metric-value" id="receipts-total">0</div>
+          <div class="metric-sub">Niezmienne dowody Merkle</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Ostatni Skrót Paragonu</div>
+          <div class="metric-value" style="font-size:12px;" id="last-receipt-digest">--</div>
+          <div class="metric-sub" id="last-receipt-time">Brak zdarzeń</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Cele Monitorowane / Zdrowe</div>
+          <div class="metric-value" id="healing-targets">-- / --</div>
+          <div class="metric-sub" id="healing-last-cycle">Ostatni cykl: --</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- noVNC Node Matrix Slots (6081-6086) -->
+    <div class="novnc-card" id="novnc-matrix-card">
+      <div class="novnc-header">
+        <div class="novnc-title-group">
+          <h2>🖥️ Macierz Węzłów noVNC (Porty 6081–6086)</h2>
+          <div class="novnc-subtitle">Matryca sesji graficznych i konsolowych z izolowaną polityką dostępu mesh.</div>
+        </div>
+        <div class="badge badge-ok" id="novnc-policy-badge">
+          strict-enforced
+        </div>
+      </div>
+
+      <div class="novnc-grid" id="novnc-slots-container">
+        <!-- Generowane dynamicznie przez JS -->
+      </div>
+    </div>
+
     <div class="endpoints-card">
       <strong>Maszynowe punkty telemetryczne:</strong>
       <p style="font-size:13px;color:var(--muted);">Automatyczne monitory i agenci mogą pobierać stan w formacie maszynowym:</p>
@@ -605,6 +772,90 @@ GET /status.json   → Structured JSON telemetry</pre>
         }
 
         renderAnnualCalendar(data.annual_uptime);
+        renderAutonomousHealing(data.autonomous_healing);
+        renderNoVncMatrix(data.services?.mesh);
+      }
+
+      function renderAutonomousHealing(healing) {
+        if (!healing) return;
+        const statusBadge = document.getElementById('healing-status-badge');
+        const healerDot = document.getElementById('healer-dot');
+        const healerStatusText = document.getElementById('healer-status-text');
+        const supUrn = document.getElementById('supervisor-urn');
+        const receiptsTotal = document.getElementById('receipts-total');
+        const lastReceiptDigest = document.getElementById('last-receipt-digest');
+        const lastReceiptTime = document.getElementById('last-receipt-time');
+        const targetsEl = document.getElementById('healing-targets');
+        const lastCycleEl = document.getElementById('healing-last-cycle');
+
+        const isActive = healing.healer_status === 'active';
+        if (statusBadge) {
+          statusBadge.className = 'badge ' + (isActive ? 'badge-ok' : 'badge-warn');
+          statusBadge.textContent = isActive ? 'Aktywny Healer' : 'Nieaktywny';
+        }
+        if (healerDot) {
+          healerDot.style.background = isActive ? 'var(--accent)' : 'var(--warn)';
+          healerDot.style.boxShadow = '0 0 6px ' + (isActive ? 'var(--accent)' : 'var(--warn)');
+        }
+        if (healerStatusText) {
+          healerStatusText.textContent = isActive ? 'Aktywny (Pętla auton.)' : 'Oczekiwanie';
+        }
+        if (supUrn && healing.supervisor_urn) {
+          supUrn.textContent = healing.supervisor_urn;
+        }
+        if (receiptsTotal && healing.receipts_total != null) {
+          receiptsTotal.textContent = healing.receipts_total;
+        }
+        if (lastReceiptDigest && healing.last_receipt_digest) {
+          const d = healing.last_receipt_digest;
+          lastReceiptDigest.textContent = d.length > 20 ? d.slice(0, 16) + '...' + d.slice(-6) : d;
+          lastReceiptDigest.title = d;
+        }
+        if (lastReceiptTime && healing.last_receipt_time) {
+          const dt = new Date(healing.last_receipt_time);
+          lastReceiptTime.textContent = 'Paragon: ' + dt.toLocaleTimeString('pl-PL') + ' (' + dt.toLocaleDateString('pl-PL') + ')';
+        }
+        if (targetsEl && healing.healthy_targets != null && healing.total_targets_monitored != null) {
+          targetsEl.textContent = `${healing.healthy_targets} / ${healing.total_targets_monitored}`;
+        }
+        if (lastCycleEl && healing.last_cycle) {
+          const dc = new Date(healing.last_cycle);
+          lastCycleEl.textContent = 'Ostatni cykl: ' + dc.toLocaleTimeString('pl-PL');
+        }
+      }
+
+      const NOVNC_DEFAULT_SLOTS = [
+        { port: 6081, name: 'Cluster Panel', role: 'Zarządzanie klastrem' },
+        { port: 6082, name: 'Desktop GUI', role: 'Środowisko graficzne' },
+        { port: 6083, name: 'Android Emulator', role: 'Podsystem Scrcpy / APK' },
+        { port: 6084, name: 'Twinerd Node A', role: 'Cyfrowy bliźniak Rust' },
+        { port: 6085, name: 'Twinerd Node B', role: 'Replikant stanu CoW' },
+        { port: 6086, name: 'Sandbox Isolate', role: 'Izolowane testy agenta' }
+      ];
+
+      function renderNoVncMatrix(mesh) {
+        const container = document.getElementById('novnc-slots-container');
+        if (!container) return;
+
+        const policyBadge = document.getElementById('novnc-policy-badge');
+        if (policyBadge && mesh?.novnc_matrix_policy) {
+          policyBadge.textContent = mesh.novnc_matrix_policy;
+        }
+
+        container.innerHTML = '';
+        NOVNC_DEFAULT_SLOTS.forEach(slot => {
+          const slotEl = document.createElement('div');
+          slotEl.className = 'novnc-slot';
+          slotEl.innerHTML = `
+            <div class="novnc-slot-header">
+              <span class="novnc-port">:${slot.port}</span>
+              <span class="novnc-dot" title="Port otwarty i chroniony w sieci mesh"></span>
+            </div>
+            <div class="novnc-name">${slot.name}</div>
+            <div class="novnc-policy">${slot.role}</div>
+          `;
+          container.appendChild(slotEl);
+        });
       }
 
       // ----------------------------------------------------------------------
