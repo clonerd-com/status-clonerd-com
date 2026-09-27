@@ -291,7 +291,8 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 440px;
+  width: min(560px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
   background: var(--c-card);
   border: 1px solid var(--c-line);
   border-radius: 14px;
@@ -300,6 +301,7 @@
   box-sizing: border-box;
   display: none;
   z-index: 10000;
+  overflow: hidden;
 }
 
 .clonerd-dropdown-menu.is-open {
@@ -322,7 +324,7 @@
 
 .clonerd-menu-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -335,6 +337,8 @@
   background: transparent;
   border: 1px solid transparent;
   transition: all 0.15s ease;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .clonerd-service-item:hover {
@@ -352,12 +356,18 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 4px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .clonerd-service-name {
   color: var(--c-text);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .clonerd-service-tag {
@@ -368,6 +378,7 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
   color: var(--c-muted);
+  flex-shrink: 0;
 }
 
 .clonerd-service-item[aria-current="page"] .clonerd-service-tag {
@@ -383,6 +394,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .clonerd-hamburger {
