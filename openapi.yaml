@@ -49,6 +49,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/JsonObject'
       x-clonerd-surface: status
+  /v1/status/incidents:
+    get:
+      tags:
+      - status
+      summary: Historical Incidents and SLA Database
+      operationId: get_status_incidents
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDatabase'
+      x-clonerd-surface: status
+      x-clonerd-process: proc://clonerd.dev/status/incidents/v1
 components:
   schemas:
     ActivateLocal:
@@ -1399,6 +1414,61 @@ components:
       type: object
       additionalProperties: true
       description: Arbitrary JSON object for legacy endpoints pending narrower domain schemas.
+    IncidentRecord:
+      type: object
+      required:
+      - date
+      - type
+      - title
+      - duration_min
+      - uptime_pct
+      - impact
+      - resolution
+      properties:
+        date:
+          type: string
+        type:
+          type: string
+          enum: [warn, ddos, error, maintenance]
+        title:
+          type: string
+        duration_min:
+          type: integer
+        uptime_pct:
+          type: number
+        impact:
+          type: string
+        resolution:
+          type: string
+        receipt_urn:
+          type: string
+    IncidentDatabase:
+      type: object
+      required:
+      - schema
+      - year
+      - uptime_pct
+      - incidents
+      properties:
+        schema:
+          type: string
+          default: wellmanifest.incidents/v1
+        year:
+          type: integer
+        uptime_pct:
+          type: number
+        total_downtime_minutes:
+          type: integer
+        maintenance_minutes:
+          type: integer
+        ddos_minutes:
+          type: integer
+        incidents_count:
+          type: integer
+        incidents:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentRecord'
   securitySchemes:
     bearerDevice:
       type: http

@@ -524,6 +524,65 @@
       font-family: var(--font-mono);
     }
 
+    /* Incident History & SLA Database (PLF-002) */
+    .incident-history-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+    }
+    .incident-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .incident-table-wrapper {
+      overflow-x: auto;
+    }
+    .incident-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .incident-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #090e0f;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border-bottom: 1px solid var(--border);
+    }
+    .incident-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: top;
+    }
+    .incident-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .badge-incident-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge-incident-ddos {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .badge-incident-maintenance {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
     /* Floating Tooltip */
     #cal-tooltip {
       position: fixed;
@@ -634,6 +693,36 @@
 
     <!-- Floating Tooltip -->
     <div id="cal-tooltip"></div>
+
+    <!-- Rejestr Historii Incydentów & Dynamiczne Obliczenia SLA (INCIDENT-DB / PLF-002) -->
+    <div class="incident-history-card" id="incident-history-card">
+      <div class="incident-history-header">
+        <div class="calendar-title-group">
+          <h2>📋 Rejestr Historii Incydentów &amp; Obliczenia SLA</h2>
+          <div class="calendar-subtitle">Dynamiczny rejestr zdarzeń infrastrukturalnych, okien prac planowanych i dowodów naprawy z backendu <code>/v1/status/incidents</code>.</div>
+        </div>
+        <div class="badge badge-ok" id="sla-dynamic-badge">
+          SLA Uptime: 99.995%
+        </div>
+      </div>
+      <div class="incident-table-wrapper">
+        <table class="incident-table" id="incident-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Typ</th>
+              <th>Tytuł Incydentu</th>
+              <th>Czas Trwania</th>
+              <th>Wpływ / Usługa</th>
+              <th>Mitygacja &amp; Status</th>
+            </tr>
+          </thead>
+          <tbody id="incident-table-body">
+            <!-- Dynamicznie generowane z API lub status.json -->
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- STATUS-06: Clonerd Core Cloud SLA -->
     <div class="section-title">☁️ Rdzenne Usługi Chmurowe (Clonerd Core Cloud SLA)</div>
@@ -871,6 +960,23 @@ GET /status.json   → Structured JSON telemetry</pre>
           lastCheckedTime = new Date();
           updateDataAge();
           applyStatus(data);
+
+          // Asynchronous dynamic lookup of /v1/status/incidents (INCIDENT-DB / PLF-002)
+          try {
+            const incEndpoints = ['/v1/status/incidents', 'public/incidents.json', 'incidents.json'];
+            for (const incEp of incEndpoints) {
+              try {
+                const incRes = await fetch(incEp + '?_t=' + Date.now(), { cache: 'no-store' });
+                if (incRes.ok) {
+                  const incJson = await incRes.json();
+                  if (incJson.incidents) {
+                    renderIncidentsTable(incJson.incidents, incJson);
+                    break;
+                  }
+                }
+              } catch (_) {}
+            }
+          } catch (_) {}
         } else {
           applyStatusError(lastError || new Error('Brak danych'));
         }
@@ -980,8 +1086,61 @@ GET /status.json   → Structured JSON telemetry</pre>
         }
 
         renderAnnualCalendar(data.annual_uptime);
+        renderIncidentsTable(data.incidents || data.annual_uptime?.incidents, data.annual_uptime);
         renderAutonomousHealing(data.autonomous_healing);
         renderNoVncMatrix(data.services?.mesh);
+      }
+
+      function calculateSLA(incidents, totalYearMinutes = 525600) {
+        let totalDowntimeMin = 0;
+        let totalMaintenanceMin = 0;
+        (incidents || []).forEach(inc => {
+          const dur = parseInt(inc.duration_min || 0, 10);
+          if (inc.type === 'maintenance') {
+            totalMaintenanceMin += dur;
+          } else {
+            totalDowntimeMin += dur;
+          }
+        });
+        const uptimePct = Number((((totalYearMinutes - totalDowntimeMin) / totalYearMinutes) * 100).toFixed(3));
+        return { totalDowntimeMin, totalMaintenanceMin, uptimePct };
+      }
+
+      function renderIncidentsTable(incidents, annualData) {
+        const tbody = document.getElementById('incident-table-body');
+        const slaBadge = document.getElementById('sla-dynamic-badge');
+        if (!tbody) return;
+
+        const list = incidents || annualData?.incidents || [];
+        const { totalDowntimeMin, uptimePct } = calculateSLA(list);
+
+        if (slaBadge) {
+          const effectivePct = annualData?.uptime_pct != null ? annualData.uptime_pct : uptimePct;
+          slaBadge.textContent = `SLA Uptime: ${effectivePct}%`;
+          slaBadge.className = 'badge ' + (effectivePct >= 99.98 ? 'badge-ok' : 'badge-warn');
+        }
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Brak zarejestrowanych incydentów. 100% dostępności.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(inc => {
+          const isDdos = inc.type === 'ddos';
+          const isMaint = inc.type === 'maintenance';
+          const typeClass = isDdos ? 'badge-incident-ddos' : (isMaint ? 'badge-incident-maintenance' : 'badge-incident-warn');
+          const typeLabel = isDdos ? 'DDoS' : (isMaint ? 'Serwis' : 'Awaria');
+          return `
+            <tr>
+              <td style="font-family:var(--font-mono);white-space:nowrap;color:var(--muted);">${inc.date || '--'}</td>
+              <td><span class="badge ${typeClass}">${typeLabel}</span></td>
+              <td><strong>${inc.title || 'Incydent operacyjny'}</strong></td>
+              <td style="font-family:var(--font-mono);white-space:nowrap;">${inc.duration_min || 0} min</td>
+              <td style="color:var(--text);">${inc.impact || 'Brak degradacji usług krytycznych'}</td>
+              <td style="color:var(--accent);">${inc.resolution || 'Zdarzenie zneutralizowane'}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
       function renderAutonomousHealing(healing) {
