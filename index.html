@@ -600,6 +600,124 @@
       transform: translate(-50%, -120%);
       transition: opacity 0.1s ease;
     }
+
+    /* App Deep Link Banner & Resource Inspection Card (TICKET-017) */
+    .deeplink-banner {
+      background: linear-gradient(135deg, rgba(33, 239, 173, 0.12) 0%, rgba(16, 23, 25, 0.95) 100%);
+      border: 1px solid rgba(33, 239, 173, 0.4);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 4px 24px rgba(33, 239, 173, 0.08);
+      animation: fadeIn .25s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .deeplink-content {
+      flex: 1 1 500px;
+    }
+    .deeplink-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .deeplink-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(33, 239, 173, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(33, 239, 173, 0.4);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      padding: 3px 8px;
+      text-transform: uppercase;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .deeplink-body h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .deeplink-body p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .deeplink-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .meta-item {
+      background: #090e0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .meta-item code {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .deeplink-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-redirect-btn {
+      background: var(--accent);
+      color: #0b1012;
+      border: 1px solid var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all .15s ease;
+      box-shadow: 0 2px 12px rgba(33, 239, 173, 0.25);
+    }
+    .app-redirect-btn:hover {
+      background: #1ae0a0;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(33, 239, 173, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -622,7 +740,41 @@
         <span>↻ Odśwież sondę</span>
       </button>
     </div>
-    <p class="lead">Bieżący stan dostępności usług, sieci lokalnej i sond kontrolnych platformy Clonerd.</p>
+    <!-- App Deep Link & Resource Inspection Box (TICKET-017) -->
+    <div id="app-deeplink-box" class="deeplink-banner" style="display: none;">
+      <div class="deeplink-content">
+        <div class="deeplink-header">
+          <div class="deeplink-badge">
+            <span class="pulse-dot"></span>
+            <span id="deeplink-view-type">Aplikacja PWA · Węzeł</span>
+          </div>
+          <span id="deeplink-source-tag" class="badge badge-pending">Głębokie łącze PWA</span>
+        </div>
+        <div class="deeplink-body">
+          <h2 id="deeplink-title">Inspekcja Zasobu</h2>
+          <p id="deeplink-desc">Wykryto parametry nawigacji aplikacji Clonerd. Otwórz pełny widok konfiguracji w aplikacji webowej lub zbadaj stan infrastruktury poniżej.</p>
+          <div class="deeplink-meta">
+            <div class="meta-item">
+              <span class="meta-label">Widok:</span>
+              <code id="meta-view">hosts</code>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Zasób / ID:</span>
+              <code id="meta-item">--</code>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Kontekst:</span>
+              <code id="meta-tab">detail</code>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="deeplink-actions">
+        <a id="btn-open-app" href="https://app.clonerd.com" class="app-redirect-btn" target="_blank" rel="noopener noreferrer">
+          <span>Otwórz w Clonerd App ↗</span>
+        </a>
+      </div>
+    </div>
 
     <!-- Overall Probe Status Summary (STATUS-02, STATUS-03) -->
     <div class="status-summary" id="overall-status-box" style="background: rgba(161, 183, 184, 0.06); border-color: rgba(161, 183, 184, 0.2);">
@@ -1466,12 +1618,70 @@ GET /status.json   → Structured JSON telemetry</pre>
             } catch (_) {}
           };
           sse.onerror = () => {
-            // EventSource handles reconnection automatically
+            // Close SSE stream on error to prevent noisy reconnect attempts when stream endpoint is unavailable
+            try { sse.close(); } catch (_) {}
           };
         } catch (_) {}
       }
 
+      function handleAppDeepLink() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const view = params.get('view');
+          const item = params.get('item');
+          const tab = params.get('tab');
+          const surface = params.get('surface');
+
+          if (!view && !item && !params.get('trace') && !params.get('last')) {
+            return;
+          }
+
+          const box = document.getElementById('app-deeplink-box');
+          if (!box) return;
+
+          box.style.display = 'flex';
+
+          const viewTypeEl = document.getElementById('deeplink-view-type');
+          const titleEl = document.getElementById('deeplink-title');
+          const descEl = document.getElementById('deeplink-desc');
+          const metaView = document.getElementById('meta-view');
+          const metaItem = document.getElementById('meta-item');
+          const metaTab = document.getElementById('meta-tab');
+          const appBtn = document.getElementById('btn-open-app');
+
+          const viewLabel = view === 'hosts' ? 'Węzeł Host / Maszyna' :
+                            view === 'accounts' ? 'Konto / Użytkownik' :
+                            view === 'overview' ? 'Przegląd Systemu' :
+                            view === 'services' ? 'Usługi Klastra' : (view || 'Zasób');
+
+          if (viewTypeEl) viewTypeEl.textContent = `Aplikacja PWA · ${viewLabel}`;
+          if (titleEl) {
+            if (view === 'hosts' && item) {
+              const shortId = item.length > 12 ? item.slice(0, 8) + '...' + item.slice(-4) : item;
+              titleEl.textContent = `Inspekcja Węzła: ${shortId}`;
+            } else if (view) {
+              titleEl.textContent = `Nawigacja Aplikacji: ${viewLabel}`;
+            } else {
+              titleEl.textContent = 'Parametry Aplikacji PWA';
+            }
+          }
+          if (descEl && item) {
+            descEl.textContent = `Żądanie zawiera identyfikator zasobu [${item}]. Pełne zarządzanie, konfiguracja i telemetria cyfrowego bliźniaka dostępne są w Clonerd App.`;
+          }
+
+          if (metaView) metaView.textContent = view || 'brak';
+          if (metaItem) metaItem.textContent = item || 'brak';
+          if (metaTab) metaTab.textContent = tab || (surface ? `surface=${surface}` : 'ogólny');
+
+          if (appBtn) {
+            const appTargetUrl = `https://app.clonerd.com/${window.location.search}`;
+            appBtn.href = appTargetUrl;
+          }
+        } catch (_) {}
+      }
+
       document.getElementById('btn-refresh')?.addEventListener('click', fetchStatus);
+      handleAppDeepLink();
       fetchStatus();
       setupLiveStream();
       setInterval(updateDataAge, 1000);
