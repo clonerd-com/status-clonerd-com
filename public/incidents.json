@@ -1,0 +1,40 @@
+{
+  "schema": "wellmanifest.incidents/v1",
+  "year": 2026,
+  "uptime_pct": 99.995,
+  "total_downtime_minutes": 24,
+  "maintenance_minutes": 0,
+  "ddos_minutes": 0,
+  "incidents_count": 3,
+  "incidents": [
+    {
+      "date": "2026-08-28",
+      "type": "warn",
+      "title": "Wdrożenie standardu governance wellmanifest/new-project 0.20.32",
+      "duration_min": 5,
+      "uptime_pct": 99.8,
+      "impact": "Planowany restart rejestru procesów oraz weryfikacja polityk policy-as-code",
+      "resolution": "Pomyślna weryfikacja sum kontrolnych manifest.lock.json"
+    },
+    {
+      "date": "2026-09-12",
+      "type": "warn",
+      "title": "Migracja silnika cyfrowych bliźniaków do natywnego workspace twinerd (Rust)",
+      "duration_min": 12,
+      "uptime_pct": 99.2,
+      "impact": "Przełączenie mikrousług telemetrycznych na dedykowany silnik Rust twinerd",
+      "resolution": "Pomyślny sync klastra telemetrycznego"
+    },
+    {
+      "date": "2026-09-26",
+      "type": "warn",
+      "title": "Hotfix kontenera płatności pay-clonerd-com oraz separacja wektora L7 do tarpitu Caddy",
+      "duration_min": 7,
+      "uptime_pct": 99.6,
+      "impact": "Krótkotrwała niedostępność bramki Stripe/Pay podczas aktualizacji pakietu cryptography",
+      "resolution": "Uruchomienie kontenera pay-clonerd-com i izolacja złośliwych sond L7 w tarpicie"
+    }
+  ],
+  "sla_target_pct": 99.98,
+  "sla_met": true
+}
