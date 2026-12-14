@@ -748,11 +748,11 @@
             <span class="pulse-dot"></span>
             <span id="deeplink-view-type">Aplikacja PWA · Węzeł</span>
           </div>
-          <span id="deeplink-source-tag" class="badge badge-pending">Głębokie łącze PWA</span>
+          <span id="deeplink-source-tag" class="badge badge-pending">Routing PWA · brak oceny stanu hosta</span>
         </div>
         <div class="deeplink-body">
           <h2 id="deeplink-title">Inspekcja Zasobu</h2>
-          <p id="deeplink-desc">Wykryto parametry nawigacji aplikacji Clonerd. Otwórz pełny widok konfiguracji w aplikacji webowej lub zbadaj stan infrastruktury poniżej.</p>
+          <p id="deeplink-desc">Karta opisuje wyłącznie parametry routingu głębokiego łącza PWA i nie potwierdza stanu zdrowia wybranego hosta ani zasobu. Zbadaj globalną telemetrię poniżej lub otwórz pełny widok w Clonerd App.</p>
           <div class="deeplink-meta">
             <div class="meta-item">
               <span class="meta-label">Widok:</span>
@@ -784,6 +784,7 @@
         <div style="display: flex; gap: 16px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap;">
           <span id="overall-time">Ostatnia weryfikacja: oczekiwanie</span>
           <span id="data-age-badge" class="badge badge-pending">Wiek danych: --</span>
+          <span id="stream-mode-badge" class="badge badge-pending" data-sse-state="initializing">Strumień: łączenie</span>
         </div>
       </div>
     </div>
@@ -1603,11 +1604,92 @@ GET /status.json   → Structured JSON telemetry</pre>
         container.appendChild(gridBody);
       }
 
-      function setupLiveStream() {
-        if (typeof EventSource === 'undefined') return;
+      const DEFAULT_SSE_RETRY_DELAYS_MS = [1000, 2000, 5000, 15000, 30000];
+      const DEFAULT_SSE_MAX_RETRIES = DEFAULT_SSE_RETRY_DELAYS_MS.length;
+      const POLLING_INTERVAL_MS = 15000;
+      let activeSse = null;
+      let sseReconnectTimer = null;
+      let sseFailureCount = 0;
+      let sseDisposed = false;
+      let sseState = 'idle';
+      let sseLifecycleBound = false;
+
+      function getSseConfig() {
+        const override = window.__STATUS_SSE_CONFIG || {};
+        const delays = Array.isArray(override.retryDelaysMs) && override.retryDelaysMs.length
+          ? override.retryDelaysMs.map((v) => Math.max(0, Number(v) || 0))
+          : DEFAULT_SSE_RETRY_DELAYS_MS;
+        const maxRetries = Number.isFinite(override.maxRetries)
+          ? Math.max(0, Number(override.maxRetries))
+          : DEFAULT_SSE_MAX_RETRIES;
+        const streamUrl = typeof override.streamUrl === 'string' && override.streamUrl
+          ? override.streamUrl
+          : '/status/stream';
+        return { retryDelaysMs: delays, maxRetries, streamUrl };
+      }
+
+      function setStreamState(nextState, failureCount, maxRetries) {
+        sseState = nextState;
+        const streamBadge = document.getElementById('stream-mode-badge');
+        if (!streamBadge) return;
+        streamBadge.dataset.sseState = nextState;
+        if (nextState === 'connected') {
+          streamBadge.className = 'badge badge-ok';
+          streamBadge.textContent = 'Strumień: na żywo (SSE)';
+        } else if (nextState === 'reconnecting') {
+          streamBadge.className = 'badge badge-warn';
+          streamBadge.textContent = `Strumień: ponawianie (${failureCount}/${maxRetries})`;
+        } else if (nextState === 'polling-only') {
+          streamBadge.className = 'badge badge-pending';
+          streamBadge.textContent = 'Tryb odpytywania: co 15s (bez SSE)';
+        } else {
+          streamBadge.className = 'badge badge-pending';
+          streamBadge.textContent = 'Strumień: rozłączono';
+        }
+      }
+
+      function cleanupLiveStream() {
+        sseDisposed = true;
+        if (sseReconnectTimer !== null) {
+          clearTimeout(sseReconnectTimer);
+          sseReconnectTimer = null;
+        }
+        if (activeSse) {
+          const closing = activeSse;
+          activeSse = null;
+          try { closing.close(); } catch (_) {}
+        }
+        setStreamState('closed', sseFailureCount, getSseConfig().maxRetries);
+      }
+
+      function connectLiveStream() {
+        if (sseDisposed || typeof EventSource === 'undefined') return;
+        if (sseReconnectTimer !== null) {
+          clearTimeout(sseReconnectTimer);
+          sseReconnectTimer = null;
+        }
+        if (activeSse) {
+          const previous = activeSse;
+          activeSse = null;
+          try { previous.close(); } catch (_) {}
+        }
+
+        const { retryDelaysMs, maxRetries, streamUrl } = getSseConfig();
         try {
-          const sse = new EventSource('/status/stream');
+          const sse = new EventSource(streamUrl);
+          activeSse = sse;
+          setStreamState('connecting', sseFailureCount, maxRetries);
+
+          sse.onopen = () => {
+            if (sse !== activeSse || sseDisposed) return;
+            sseFailureCount = 0;
+            setStreamState('connected', 0, maxRetries);
+          };
+
           sse.onmessage = (e) => {
+            if (sse !== activeSse || sseDisposed) return;
+            sseFailureCount = 0;
+            setStreamState('connected', 0, maxRetries);
             try {
               const payload = JSON.parse(e.data);
               if (payload.event === 'initial_status' && payload.data) {
@@ -1617,12 +1699,57 @@ GET /status.json   → Structured JSON telemetry</pre>
               }
             } catch (_) {}
           };
+
           sse.onerror = () => {
-            // Close SSE stream on error to prevent noisy reconnect attempts when stream endpoint is unavailable
+            // Close immediately so native EventSource retry never conflicts with bounded backoff
             try { sse.close(); } catch (_) {}
+            if (sse !== activeSse) return;
+            activeSse = null;
+            if (sseDisposed || sseReconnectTimer !== null) return;
+
+            if (sseFailureCount < maxRetries) {
+              const delayMs = retryDelaysMs[Math.min(sseFailureCount, retryDelaysMs.length - 1)];
+              sseFailureCount += 1;
+              setStreamState('reconnecting', sseFailureCount, maxRetries);
+              sseReconnectTimer = setTimeout(() => {
+                sseReconnectTimer = null;
+                connectLiveStream();
+              }, delayMs);
+            } else {
+              setStreamState('polling-only', sseFailureCount, maxRetries);
+            }
           };
-        } catch (_) {}
+        } catch (_) {
+          setStreamState('polling-only', sseFailureCount, maxRetries);
+        }
       }
+
+      function setupLiveStream() {
+        cleanupLiveStream();
+        sseDisposed = false;
+        sseFailureCount = 0;
+        if (typeof EventSource === 'undefined') {
+          setStreamState('polling-only', 0, 0);
+          return;
+        }
+        if (!sseLifecycleBound) {
+          window.addEventListener('pagehide', cleanupLiveStream);
+          window.addEventListener('beforeunload', cleanupLiveStream);
+          sseLifecycleBound = true;
+        }
+        connectLiveStream();
+      }
+
+      window.__statusLiveStream = {
+        getState: () => ({
+          state: sseState,
+          failureCount: sseFailureCount,
+          hasActiveStream: Boolean(activeSse),
+          hasPendingReconnect: sseReconnectTimer !== null,
+          pollingIntervalMs: POLLING_INTERVAL_MS,
+        }),
+        cleanup: cleanupLiveStream,
+      };
 
       function handleAppDeepLink() {
         try {
@@ -1665,8 +1792,10 @@ GET /status.json   → Structured JSON telemetry</pre>
               titleEl.textContent = 'Parametry Aplikacji PWA';
             }
           }
-          if (descEl && item) {
-            descEl.textContent = `Żądanie zawiera identyfikator zasobu [${item}]. Pełne zarządzanie, konfiguracja i telemetria cyfrowego bliźniaka dostępne są w Clonerd App.`;
+          if (descEl) {
+            descEl.textContent = item
+              ? `Karta opisuje routing żądania dla identyfikatora [${item}] i nie potwierdza stanu zdrowia wybranego hosta ani zasobu. Zbadaj globalną telemetrię poniżej lub otwórz pełny widok w Clonerd App.`
+              : 'Karta opisuje wyłącznie parametry routingu głębokiego łącza PWA i nie potwierdza stanu zdrowia wybranego hosta ani zasobu. Zbadaj globalną telemetrię poniżej lub otwórz pełny widok w Clonerd App.';
           }
 
           if (metaView) metaView.textContent = view || 'brak';
@@ -1685,7 +1814,7 @@ GET /status.json   → Structured JSON telemetry</pre>
       fetchStatus();
       setupLiveStream();
       setInterval(updateDataAge, 1000);
-      setInterval(fetchStatus, 15000);
+      setInterval(fetchStatus, POLLING_INTERVAL_MS);
     })();
   </script>
 </body>
