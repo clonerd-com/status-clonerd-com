@@ -73,6 +73,7 @@
           ".github/**",
           ".gitignore",
           ".governance/**",
+          "errors/**",
           ".subactor/**",
           "AGENTS.md",
           "CLAUDE.md",
