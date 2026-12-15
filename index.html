@@ -1617,6 +1617,8 @@ GET /status.json   → Structured JSON telemetry</pre>
       let sseDisposed = false;
       let sseState = 'idle';
       let sseLifecycleBound = false;
+      let sseAttempt = 0;
+      const SSE_PROBE_TIMEOUT_MS = 4000;
 
       function getSseConfig() {
         const override = window.__STATUS_SSE_CONFIG || {};
@@ -1654,6 +1656,7 @@ GET /status.json   → Structured JSON telemetry</pre>
 
       function cleanupLiveStream() {
         sseDisposed = true;
+        sseAttempt += 1;
         if (sseReconnectTimer !== null) {
           clearTimeout(sseReconnectTimer);
           sseReconnectTimer = null;
@@ -1666,8 +1669,30 @@ GET /status.json   → Structured JSON telemetry</pre>
         setStreamState('closed', sseFailureCount, getSseConfig().maxRetries);
       }
 
-      function connectLiveStream() {
+      async function streamSupportsEventSource(streamUrl) {
+        if (typeof fetch !== 'function' || typeof AbortController === 'undefined') return false;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), SSE_PROBE_TIMEOUT_MS);
+        try {
+          const response = await fetch(streamUrl, {
+            method: 'GET',
+            headers: { Accept: 'text/event-stream', 'X-Stream-Probe': '1' },
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+          return contentType === 'text/event-stream';
+        } catch (_) {
+          return false;
+        } finally {
+          clearTimeout(timer);
+          try { controller.abort(); } catch (_) {}
+        }
+      }
+
+      async function connectLiveStream() {
         if (sseDisposed || typeof EventSource === 'undefined') return;
+        const attempt = ++sseAttempt;
         if (sseReconnectTimer !== null) {
           clearTimeout(sseReconnectTimer);
           sseReconnectTimer = null;
@@ -1679,6 +1704,15 @@ GET /status.json   → Structured JSON telemetry</pre>
         }
 
         const { retryDelaysMs, maxRetries, streamUrl } = getSseConfig();
+        // A static fallback (HTTP 200 text/html) would make EventSource throw a MIME console
+        // error and retry against a non-stream. Confirm the response type before connecting.
+        const supportsSse = await streamSupportsEventSource(streamUrl);
+        if (sseDisposed || attempt !== sseAttempt) return;
+        if (!supportsSse) {
+          setStreamState('polling-only', sseFailureCount, maxRetries);
+          return;
+        }
+
         try {
           const sse = new EventSource(streamUrl);
           activeSse = sse;
